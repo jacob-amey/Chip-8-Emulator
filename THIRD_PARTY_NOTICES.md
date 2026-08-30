@@ -34,6 +34,8 @@ These tools are not linked into or redistributed with ByteChip8:
 - CMake 4.3.4 was the local verification executable; CMake is BSD-3-Clause licensed.
 - clang-format 21.1.8 was the pinned formatting executable; LLVM is Apache-2.0 with LLVM
   Exceptions.
+- LLVM `llvm-cov` and `llvm-profdata` provide source-based coverage reports and are not
+  runtime dependencies.
 - GitHub Actions uses `actions/checkout@v4`, distributed under the MIT License.
 - Apple Clang 21.0.0 supplied compilation and path-sensitive static analysis locally.
 

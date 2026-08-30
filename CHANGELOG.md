@@ -13,5 +13,8 @@ semantic versioning for documented releases.
 - Original two-player BytePong source, generator, ROM, and screenshot
 - Headless opcode, compatibility, scheduling, CLI, builder, and game tests
 - SDL platform and end-to-end process integration tests
-- Debug/Release/sanitizer verification, format/static-analysis scripts, and Linux/macOS CI
-- Architecture, specification, testing, portfolio, contribution, license, and decision docs
+- Release identity through `--version` and a Finder-launchable macOS app bundle
+- Debug/Release/sanitizer verification, format/static-analysis scripts, a measured 90%
+  production coverage gate, clean-checkout verification, and Linux/macOS CI
+- Architecture, specification, reviewer, testing, portfolio, contribution, license, and
+  decision docs

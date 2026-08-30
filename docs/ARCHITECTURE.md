@@ -21,6 +21,7 @@ flowchart LR
     CORE -->|sound timer| SDL
     SOURCE[Typed BytePong source] --> BUILDER[ROM builder]
     BUILDER --> ROM[bytepong.ch8]
+    ROM --> BUNDLE[macOS app resources]
     ROM --> FILE
     TESTS[Headless tests] --> CORE
     TESTS --> SCHED
@@ -87,6 +88,11 @@ thread never shares VM state with the callback.
 
 Reset reloads the retained ROM bytes and clears scheduler credit. Pause also clears credit,
 so resume cannot replay time spent paused.
+
+On macOS, CMake builds the same composition root twice: a command-line executable for
+automation and a Finder-launchable app bundle. The bundle adds packaging, not a second
+frontend implementation. Default-ROM discovery checks `Contents/Resources` first, then the
+conventional installed share directory, then the generated development path.
 
 ## BytePong ownership and reproducibility
 

@@ -11,7 +11,10 @@ products under `build/` or another ignored `build*` directory.
 2. Add or update a descriptive test that exercises the public path.
 3. Run the narrow relevant test binary while iterating.
 4. Run `scripts/check_format.sh --write`, then `scripts/verify.sh` before proposing a commit.
-5. Update the specification, ADRs, README, or changelog when behavior changes.
+5. Keep production line coverage at or above the enforced 90% floor; add behavior-focused
+   tests rather than tests written only to visit lines.
+6. Update the specification, ADRs, README, or changelog when behavior changes.
+7. Once the candidate is committed, run `scripts/verify_clean_checkout.sh` before release.
 
 Do not weaken diagnostics or tests to make a change pass. New public interfaces require
 Doxygen documentation, and non-obvious compatibility or timing decisions require rationale.
@@ -31,6 +34,9 @@ Run formatting with the verified clang-format 21.1.8 policy:
 scripts/check_format.sh --write
 scripts/check_format.sh --check
 ```
+
+Generate coverage details with `scripts/coverage.sh --html`. The report is written under the
+ignored `build/coverage/` directory and must not be committed.
 
 ## Adding an opcode or profile
 

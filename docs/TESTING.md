@@ -13,7 +13,7 @@ large dependency while still returning standard process status to CTest.
 
 ## Coverage focus
 
-The 44 core/CLI cases cover:
+The 45 core/CLI cases cover:
 
 - Reset state, font placement, ROM replacement, and file/in-memory boundaries
 - Every standard opcode family and invalid low-nibble forms
@@ -29,10 +29,14 @@ The 44 core/CLI cases cover:
 - ROM builder label validation, deterministic output, and tracked-ROM equality
 - BytePong display animation, keypad response, reset, loading, and sustained execution
 - CLI defaults, all options, invalid values, and help content
+- Release-version output without starting SDL
 
 Three SDL platform cases cover runtime command keys, host-to-hex keypad translation, integer
-renderer startup, rendering, and a real BMP capture. Two additional CTest process checks run
-`--help` and launch BytePong through SDL until a deterministic capture and clean exit.
+renderer startup, rendering, and a real BMP capture. Three additional CTest process checks
+run `--help`, run `--version`, and launch BytePong through SDL until a deterministic capture
+and clean exit. On macOS, a fourth process check launches the executable inside
+`ByteChip8.app` and proves its embedded ROM can render and exit independently of the source
+tree.
 
 ## Commands
 
@@ -69,9 +73,35 @@ scripts/static_analysis.sh
 scripts/reproduce_bytepong.sh
 ```
 
-`scripts/verify.sh` performs fresh Debug, Release, and sanitizer builds, runs all four CTest
-entries in each, invokes formatting and the locally available Clang static analyzer, compares
-each generated ROM, and runs `git diff --check`.
+LLVM source coverage:
+
+```sh
+scripts/coverage.sh
+scripts/coverage.sh --html
+```
+
+Coverage uses Clang's source-based instrumentation, excludes tests, tools, system headers,
+and downloaded dependencies, and measures the portable production libraries through the
+45-case core/CLI executable. The gate requires at least 90% production line coverage. The
+SDL frontend remains covered by dedicated integration and process tests because UI and audio
+backend error paths are more meaningfully tested at their platform boundary.
+
+`scripts/verify.sh` performs fresh Debug, Release, and sanitizer builds, runs every CTest
+entry (six locally on macOS), invokes formatting and the locally available Clang static
+analyzer, compares each generated ROM, enforces the coverage floor, and runs
+`git diff --check`. Set
+`CHIP8_SKIP_SANITIZERS=1` or `CHIP8_SKIP_COVERAGE=1` only when documenting a genuinely
+unavailable tool on a development machine; the final local release gate does not skip them.
+
+Once a candidate is committed and the working tree is clean, run:
+
+```sh
+scripts/verify_clean_checkout.sh
+```
+
+That script clones the local repository without hardlinks into an ignored directory, performs
+a strict Release build and complete CTest run, byte-compares BytePong, and creates the ZIP
+package. It specifically catches accidental dependencies on ignored or untracked files.
 
 ## Manual QA checklist
 

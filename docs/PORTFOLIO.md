@@ -6,7 +6,9 @@ ByteChip8 is a C++20 emulator whose deterministic core has no dependency on SDL 
 time. A scheduler independently accounts for CPU work and 60 Hz timers, while a small RAII
 SDL boundary handles integer rendering, keypad events, and callback audio. I implemented
 the full standard instruction set, modeled historically incompatible behavior as tested
-profiles, and wrote an original Pong-style ROM through a reproducible typed builder.
+profiles, and wrote an original Pong-style ROM through a reproducible typed builder. The
+release gate measures production coverage, exercises sanitizers, and rebuilds from a clean
+local clone so the evidence does not depend on my working directory.
 
 ## Engineering challenges
 
@@ -38,12 +40,30 @@ overshadow the emulator. The middle ground is a typed builder with instructions,
 fixups, and data blocks. BytePong remains readable C++, generation is deterministic, and CI
 byte-compares the build artifact with the committed ROM.
 
+### Packaging without splitting the product
+
+Automation benefits from a normal executable, while a macOS reviewer benefits from a
+Finder-launchable app. CMake builds both from the same composition root and target wiring.
+The bundle embeds the generated ROM in `Contents/Resources`; the CLI remains available for
+tests, explicit ROMs, traces, and screenshots. This improves the demo without creating a
+second application implementation.
+
+### Quality claims backed by gates
+
+Test count alone can hide unexercised branches. LLVM source-based coverage measures only
+first-party production libraries and enforces a 90% line floor. A separate verifier clones
+the committed repository without hardlinks, then builds, tests, reproduces BytePong, and
+packages it. That catches the common “works because an ignored file exists” failure mode.
+
 ## Tradeoffs
 
 - A compact in-project test harness keeps dependency and build surface low. Catch2 or Google
   Test would add richer filtering/reporting if the suite grew substantially.
 - The application reports status in the window title, preserving every emulated pixel but
   relying on native window chrome outside fullscreen.
+- The macOS bundle is intentionally unsigned and dynamically uses the documented SDL2
+  runtime; signing, notarization, and dependency embedding belong in a credentialed release
+  pipeline rather than a source-quality demonstration.
 - Audio is a square wave controlled by the sound timer. This matches CHIP-8's abstract beep
   while avoiding a mixer or sample asset.
 - Standard CHIP-8 is intentionally complete; Super-CHIP and XO-CHIP are deferred instead of
@@ -59,6 +79,8 @@ byte-compares the build artifact with the committed ROM.
   they could become platform differences.
 - The first core-only configuration caught an install rule that assumed the SDL target
   existed, reinforcing that optional component boundaries need their own configuration test.
+- A clean-clone verifier exposed the difference between validating source and validating a
+  developer's workspace, so repository independence is now an explicit release property.
 
 ## Future improvements
 
