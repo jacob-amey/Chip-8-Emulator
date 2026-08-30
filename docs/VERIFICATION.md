@@ -2,7 +2,8 @@
 
 - Date: 2026-08-30 (America/New_York)
 - Source of truth: local macOS run
-- Repository version under test: portfolio-polish candidate, followed by post-commit checks
+- Repository version under test: fuzzing-and-portability polish candidate, followed by
+  post-commit checks
 
 ## Environment
 
@@ -26,7 +27,7 @@ was installed. The downloaded archive's published SHA-256 manifest verified succ
 
 `scripts/verify.sh` completed successfully from the repository root. It removed and rebuilt
 each named verification directory before configuring it; sanitizers and coverage were not
-skipped.
+skipped. The gate also rebuilt and exercised the fuzz target.
 
 | Configuration/check | Actual outcome |
 | --- | --- |
@@ -43,18 +44,29 @@ skipped.
 | Core execution coverage | `chip8.cpp`: 96.59% lines, 94.81% branches |
 | clang-format 21.1.8 | Passed with `--dry-run --Werror` |
 | Apple Clang static analyzer | Passed across all production and tool `.cpp` files |
+| Bounded fuzz gate | 20,000 deterministic inputs passed under ASan + UBSan |
 | BytePong reproduction | Passed in Debug, Release, sanitizer, and coverage builds |
 | `git diff --check` | Passed |
+
+Before the full gate, the same fuzz boundary completed a focused 100,000-input run with no
+sanitizer diagnostics, unexpected exceptions, hangs, or crashes. Both runs exercised every
+input under the CHIP-48 and COSMAC VIP profiles.
 
 The full production coverage summary also reported 92.52% regions, 95.16% functions, and
 85.66% branches. Tests, development tools, system headers, and downloaded dependencies are
 excluded from that measurement.
 
 `clang-tidy` was not installed, and no global package installation was performed. The Apple
-Clang analyzer was used as the available static-analysis equivalent. The committed
-`.clang-tidy` policy and CI compile database remain available for environments that provide
-clang-tidy. The cross-platform GitHub Actions workflow was reviewed locally but is not
-claimed as a hosted CI run.
+Clang analyzer was used as the available static-analysis equivalent, including both fuzz
+sources. The committed `.clang-tidy` policy and CI compile database remain available for
+environments that provide clang-tidy.
+
+Apple Command Line Tools did not include the libFuzzer runtime archive, and Homebrew LLVM
+was not installed. Local fuzz verification therefore used the documented deterministic
+mutation driver around the same entry point, with ASan and UBSan still enabled. Linux CI is
+configured to install compiler-rt and require libFuzzer; that coverage-guided job and the new
+Windows/MSVC core job were reviewed locally but are not claimed as hosted or local Windows
+runs.
 
 ## BytePong evidence
 
