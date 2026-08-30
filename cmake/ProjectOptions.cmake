@@ -25,7 +25,22 @@ function(chip8_set_project_options target)
         endif()
     endif()
 
-    if(CHIP8_ENABLE_SANITIZERS)
+    if(CHIP8_BUILD_FUZZERS)
+        if(MSVC)
+            message(FATAL_ERROR "CHIP8_BUILD_FUZZERS is not supported with MSVC")
+        endif()
+        # The real engine uses fuzzer-no-link so libraries receive coverage feedback without
+        # injecting a main function. The portable fallback retains identical ASan/UBSan checks.
+        if(CHIP8_FUZZ_ENGINE STREQUAL "libfuzzer")
+            target_compile_options(
+                ${target}
+                PRIVATE -fsanitize=fuzzer-no-link,address,undefined -fno-omit-frame-pointer)
+        else()
+            target_compile_options(
+                ${target} PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        endif()
+        target_link_options(${target} PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    elseif(CHIP8_ENABLE_SANITIZERS)
         if(MSVC)
             message(FATAL_ERROR "CHIP8_ENABLE_SANITIZERS is not supported with MSVC")
         endif()

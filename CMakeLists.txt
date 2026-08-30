@@ -11,9 +11,21 @@ option(CHIP8_FETCH_SDL "Fetch pinned SDL2 when an exact system package is unavai
 option(CHIP8_WARNINGS_AS_ERRORS "Promote warnings in project code to errors" OFF)
 option(CHIP8_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 option(CHIP8_ENABLE_COVERAGE "Instrument first-party targets for LLVM source coverage" OFF)
+option(CHIP8_BUILD_FUZZERS "Build the emulator fuzz boundary" OFF)
+set(CHIP8_FUZZ_ENGINE "libfuzzer" CACHE STRING "Fuzz driver: libfuzzer or standalone")
+set_property(CACHE CHIP8_FUZZ_ENGINE PROPERTY STRINGS libfuzzer standalone)
 
 if(CHIP8_ENABLE_SANITIZERS AND CHIP8_ENABLE_COVERAGE)
     message(FATAL_ERROR "Sanitizers and source coverage must use separate build directories")
+endif()
+if(CHIP8_BUILD_FUZZERS AND (CHIP8_ENABLE_SANITIZERS OR CHIP8_ENABLE_COVERAGE))
+    message(FATAL_ERROR "Fuzzing supplies its own sanitizers and requires a separate build directory")
+endif()
+if(CHIP8_BUILD_FUZZERS AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    message(FATAL_ERROR "CHIP8_BUILD_FUZZERS requires Clang sanitizer support")
+endif()
+if(CHIP8_BUILD_FUZZERS AND NOT CHIP8_FUZZ_ENGINE MATCHES "^(libfuzzer|standalone)$")
+    message(FATAL_ERROR "CHIP8_FUZZ_ENGINE must be libfuzzer or standalone")
 endif()
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
@@ -59,6 +71,34 @@ add_custom_command(
     COMMENT "Generating BytePong ROM from typed source"
     VERBATIM)
 add_custom_target(bytepong_rom ALL DEPENDS "${BYTEPONG_GENERATED_ROM}")
+
+if(CHIP8_BUILD_FUZZERS)
+    set(CHIP8_FUZZ_SOURCES tests/fuzz/chip8_fuzz.cpp)
+    if(CHIP8_FUZZ_ENGINE STREQUAL "standalone")
+        list(APPEND CHIP8_FUZZ_SOURCES tests/fuzz/fuzz_standalone_main.cpp)
+    endif()
+    add_executable(chip8_fuzz ${CHIP8_FUZZ_SOURCES})
+    target_link_libraries(chip8_fuzz PRIVATE ByteChip8::core)
+    if(CHIP8_FUZZ_ENGINE STREQUAL "libfuzzer")
+        # ProjectOptions instruments every linked first-party object with fuzzer-no-link.
+        # Only this driver supplies libFuzzer's process entry point.
+        target_link_options(chip8_fuzz PRIVATE -fsanitize=fuzzer)
+    endif()
+    chip8_set_project_options(chip8_fuzz)
+
+    if(BUILD_TESTING)
+        add_test(
+            NAME chip8.fuzz_smoke
+            COMMAND "${CMAKE_COMMAND}"
+                    "-DFUZZER=$<TARGET_FILE:chip8_fuzz>"
+                    "-DSEED_ROM=${CMAKE_CURRENT_SOURCE_DIR}/roms/bytepong.ch8"
+                    "-DDICTIONARY=${CMAKE_CURRENT_SOURCE_DIR}/tests/fuzz/chip8.dict"
+                    "-DFUZZ_ENGINE=${CHIP8_FUZZ_ENGINE}"
+                    "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/fuzz-smoke"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/RunFuzzSmoke.cmake")
+        set_tests_properties(chip8.fuzz_smoke PROPERTIES TIMEOUT 60)
+    endif()
+endif()
 
 if(CHIP8_BUILD_APP)
     # SDL 2.32.10 is the final classic SDL2 maintenance release used by this project.

@@ -36,6 +36,9 @@ These tools are not linked into or redistributed with ByteChip8:
   Exceptions.
 - LLVM `llvm-cov` and `llvm-profdata` provide source-based coverage reports and are not
   runtime dependencies.
+- LLVM libFuzzer, licensed under Apache-2.0 with LLVM Exceptions, is used by the Linux CI
+  fuzz build but is not shipped with ByteChip8. A first-party deterministic driver exercises
+  the same target when the compiler runtime is unavailable locally.
 - GitHub Actions uses `actions/checkout@v4`, distributed under the MIT License.
 - Apple Clang 21.0.0 supplied compilation and path-sensitive static analysis locally.
 

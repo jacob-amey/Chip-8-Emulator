@@ -15,6 +15,8 @@ The full build takes a few minutes; the source tour below takes about two.
    `src/bytepong/rom_builder.cpp` for its focused label/fixup machinery.
 5. Sample `tests/opcode_tests.cpp`, `tests/quirk_tests.cpp`, and `tests/bytepong_tests.cpp`
    for table stakes, compatibility deltas, and an end-to-end deterministic game test.
+6. Inspect `tests/fuzz/chip8_fuzz.cpp` for the sanitizer-backed boundary around arbitrary
+   bytecode and `tests/fuzz/fuzz_standalone_main.cpp` for its deterministic local fallback.
 
 The component relationships and ownership model are diagrammed in
 [`ARCHITECTURE.md`](ARCHITECTURE.md), while [`CHIP8_SPEC.md`](CHIP8_SPEC.md) is the precise
@@ -29,6 +31,7 @@ After following the README build instructions:
 ctest --test-dir build/debug --output-on-failure
 scripts/reproduce_bytepong.sh
 scripts/coverage.sh
+scripts/fuzz.sh
 ```
 
 The coverage command rebuilds only the portable production code with LLVM instrumentation
@@ -44,6 +47,8 @@ ROM, and package from a local clone without relying on untracked files.
   keeping opcode and scheduling tests independent of real sleeps.
 - **Small platform surface:** SDL never enters the public core API, so most behavior runs
   headlessly and remains portable.
+- **Fuzz invalid programs safely:** expected decode failures remain typed outcomes while
+  sanitizer findings and unexpected exceptions are still hard failures.
 - **Original executable artifact:** BytePong is readable typed source, a byte-reproducible
   ROM, a gameplay fixture, and a demonstration of input, drawing, collisions, timers, and
   sound.

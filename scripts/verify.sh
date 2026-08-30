@@ -48,6 +48,9 @@ fi
 if [[ "${CHIP8_SKIP_COVERAGE:-0}" != "1" ]]; then
   "${project_root}/scripts/coverage.sh"
 fi
+if [[ "${CHIP8_SKIP_FUZZING:-0}" != "1" ]]; then
+  "${project_root}/scripts/fuzz.sh"
+fi
 git -C "${project_root}" diff --check
 
 echo "verification gate: all requested checks passed"

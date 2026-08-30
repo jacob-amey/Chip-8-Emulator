@@ -82,11 +82,21 @@ packages it. That catches the common “works because an ignored file exists” 
 - A clean-clone verifier exposed the difference between validating source and validating a
   developer's workspace, so repository independence is now an explicit release property.
 
+### Fuzzing an emulator without hiding valid failures
+
+Arbitrary bytes are frequently invalid CHIP-8 programs, so a useful fuzz target cannot
+treat every interpreter exception as a defect. The boundary deliberately accepts only the
+core's typed `ExecutionError`, then lets unexpected exceptions and sanitizer findings crash.
+Each input runs under both quirk profiles with deterministic random and keypad streams,
+explicit timer progress, and a strict instruction budget. Linux CI uses libFuzzer for
+coverage guidance; the local Apple toolchain's missing runtime is handled transparently by a
+fixed-seed mutation driver that calls the same entry point rather than by weakening checks.
+
 ## Future improvements
 
 - Add Super-CHIP/XO-CHIP as separate machine modes with dedicated conformance ROMs.
 - Add save states with a versioned, endian-independent serialization format.
 - Add a debugger UI for breakpoints, disassembly, memory, and register inspection.
 - Run external public CHIP-8 conformance ROMs while preserving their licenses separately.
-- Add fuzzing for decoder and ROM-loader invariants.
+- Persist and minimize interesting fuzz corpus inputs as the decoder evolves.
 - Package signed macOS and Linux artifacts after establishing a release pipeline.

@@ -1,0 +1,13 @@
+# Complete instructions and quirk-sensitive families seed libFuzzer's byte mutations.
+clear_display="\x00\xE0"
+return="\x00\xEE"
+call="\x22\x00"
+jump="\x12\x00"
+shift_right="\x81\x26"
+shift_left="\x81\x2E"
+random="\xC0\xFF"
+draw="\xD0\x15"
+wait_key="\xF0\x0A"
+bcd="\xF0\x33"
+store="\xFF\x55"
+load="\xFF\x65"

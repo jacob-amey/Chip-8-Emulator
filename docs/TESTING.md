@@ -80,6 +80,28 @@ scripts/coverage.sh
 scripts/coverage.sh --html
 ```
 
+Bounded bytecode fuzzing:
+
+```sh
+scripts/fuzz.sh
+CHIP8_FUZZ_RUNS=100000 scripts/fuzz.sh
+```
+
+The fuzz entry point accepts any non-empty ROM that fits CHIP-8 program memory, loads it
+through the public API, and executes a bounded instruction budget under both compatibility
+profiles. Input bytes deterministically drive random instructions and periodic keypad
+states; timers also advance explicitly. `ExecutionError` is an expected result for invalid
+or unsupported bytecode, while any other exception, sanitizer diagnostic, hang, or memory
+safety failure remains a crash for the engine to report.
+
+On Clang installations with the libFuzzer runtime, `scripts/fuzz.sh` uses the real
+coverage-guided engine and seeds its corpus with BytePong. Apple Command Line Tools can omit
+that runtime; in that environment the script reports the limitation and uses a fixed-seed
+mutation driver around the identical fuzz entry point. Linux CI installs compiler-rt and
+requires the real libFuzzer engine, so the fallback cannot silently replace coverage-guided
+fuzzing there. `cmake --preset fuzz`, followed by the matching build and test presets,
+offers a portable deterministic smoke configuration.
+
 Coverage uses Clang's source-based instrumentation, excludes tests, tools, system headers,
 and downloaded dependencies, and measures the portable production libraries through the
 45-case core/CLI executable. The gate requires at least 90% production line coverage. The
@@ -89,9 +111,10 @@ backend error paths are more meaningfully tested at their platform boundary.
 `scripts/verify.sh` performs fresh Debug, Release, and sanitizer builds, runs every CTest
 entry (six locally on macOS), invokes formatting and the locally available Clang static
 analyzer, compares each generated ROM, enforces the coverage floor, and runs
-`git diff --check`. Set
-`CHIP8_SKIP_SANITIZERS=1` or `CHIP8_SKIP_COVERAGE=1` only when documenting a genuinely
-unavailable tool on a development machine; the final local release gate does not skip them.
+`git diff --check`. It also runs 20,000 fuzz inputs by default. Set
+`CHIP8_SKIP_SANITIZERS=1`, `CHIP8_SKIP_COVERAGE=1`, or `CHIP8_SKIP_FUZZING=1` only when
+documenting a genuinely unavailable tool on a development machine; the final local release
+gate does not skip them.
 
 Once a candidate is committed and the working tree is clean, run:
 

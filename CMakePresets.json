@@ -51,13 +51,26 @@
         "CHIP8_BUILD_APP": "OFF",
         "CHIP8_ENABLE_COVERAGE": "ON"
       }
+    },
+    {
+      "name": "fuzz",
+      "displayName": "Deterministic sanitizer-backed fuzz smoke",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CHIP8_BUILD_APP": "OFF",
+        "CHIP8_BUILD_FUZZERS": "ON",
+        "CHIP8_FUZZ_ENGINE": "standalone"
+      }
     }
   ],
   "buildPresets": [
     { "name": "debug", "configurePreset": "debug" },
     { "name": "release", "configurePreset": "release" },
     { "name": "sanitize", "configurePreset": "sanitize" },
-    { "name": "coverage", "configurePreset": "coverage" }
+    { "name": "coverage", "configurePreset": "coverage" },
+    { "name": "fuzz", "configurePreset": "fuzz", "targets": ["chip8_fuzz"] }
   ],
   "testPresets": [
     {
@@ -78,6 +91,12 @@
     {
       "name": "coverage",
       "configurePreset": "coverage",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "fuzz",
+      "configurePreset": "fuzz",
+      "filter": { "include": { "name": "^chip8\\.fuzz_smoke$" } },
       "output": { "outputOnFailure": true }
     }
   ]

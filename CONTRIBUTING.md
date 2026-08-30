@@ -38,6 +38,11 @@ scripts/check_format.sh --check
 Generate coverage details with `scripts/coverage.sh --html`. The report is written under the
 ignored `build/coverage/` directory and must not be committed.
 
+Exercise the bytecode boundary with `scripts/fuzz.sh`. Increase `CHIP8_FUZZ_RUNS` before a
+release or after changes to fetch/decode/execute, ROM loading, quirks, timers, input, or
+randomness. A minimized reproducer belongs in a descriptive regression test before fixing
+the defect; do not merely suppress the crashing input.
+
 ## Adding an opcode or profile
 
 Standard CHIP-8 is complete. Extensions must be introduced as an explicit machine mode,

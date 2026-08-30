@@ -36,6 +36,22 @@ jobs:
       - name: Verify BytePong reproduction
         run: cmp build/ci/generated/bytepong.ch8 roms/bytepong.ch8
 
+  windows-core:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure portable core
+        run: >-
+          cmake -S . -B build/windows
+          -DCHIP8_BUILD_APP=OFF
+          -DCHIP8_WARNINGS_AS_ERRORS=ON
+      - name: Build portable core
+        run: cmake --build build/windows --config Release --parallel
+      - name: Test portable core
+        run: ctest --test-dir build/windows -C Release --output-on-failure
+      - name: Verify BytePong reproduction
+        run: cmake -E compare_files build/windows/generated/bytepong.ch8 roms/bytepong.ch8
+
   quality:
     runs-on: ubuntu-24.04
     steps:
@@ -43,7 +59,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang llvm libsdl2-dev
+          sudo apt-get install -y clang libclang-rt-dev llvm libsdl2-dev
           python3 -m pip install clang-format==21.1.8
       - name: Check formatting
         run: scripts/check_format.sh --check
@@ -57,3 +73,9 @@ jobs:
         env:
           CXX: clang++
         run: scripts/coverage.sh
+      - name: Run bounded coverage-guided fuzzing
+        env:
+          CXX: clang++
+          CHIP8_FUZZ_ENGINE: libfuzzer
+          CHIP8_FUZZ_RUNS: 20000
+        run: scripts/fuzz.sh

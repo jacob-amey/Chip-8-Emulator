@@ -30,8 +30,10 @@ points to the most representative design, implementation, and test code.
 - Finder-launchable `ByteChip8.app` on macOS, with BytePong embedded in the bundle
 - 48 named core/platform cases, three cross-platform process checks, and a macOS bundle smoke
   check
-- Debug, Release, ASan/UBSan, format, static-analysis, coverage, clean-clone, and
-  ROM-reproduction automation
+- A bounded bytecode fuzz target that exercises both compatibility profiles with
+  sanitizer instrumentation
+- Debug, Release, ASan/UBSan, fuzz, format, static-analysis, coverage, clean-clone, and
+  ROM-reproduction automation across Linux, macOS, and a core-only Windows job
 
 ## Quick start on macOS
 
@@ -42,6 +44,7 @@ Prerequisites:
 - SDL2 2.32.10
 - Optional for formatting: clang-format 21.1.8
 - Optional for coverage: Clang, `llvm-cov`, `llvm-profdata`, and Python 3
+- Optional for coverage-guided fuzzing: Clang with the libFuzzer compiler runtime
 
 Homebrew provides the required build tools without modifying this repository:
 
@@ -160,10 +163,19 @@ scripts/reproduce_bytepong.sh
 ```
 
 Run the complete clean verification gate (Debug, Release, sanitizers, format, static
-analysis, 90% line-coverage gate, tests, and reproduction):
+analysis, bounded fuzzing, 90% line-coverage gate, tests, and reproduction):
 
 ```sh
 scripts/verify.sh
+```
+
+Exercise arbitrary CHIP-8 bytecode under ASan and UBSan. The script uses libFuzzer when its
+Clang runtime is installed and otherwise runs the same target through the deterministic
+mutation driver:
+
+```sh
+scripts/fuzz.sh
+CHIP8_FUZZ_RUNS=100000 scripts/fuzz.sh
 ```
 
 Generate a terminal coverage summary and optional browsable report:
@@ -205,10 +217,10 @@ src/platform/           SDL2 boundary
 src/bytepong/           Typed BytePong source and label fixups
 tools/                  BytePong ROM generator executable
 roms/bytepong.ch8       Reproducible bundled ROM
-tests/                  Headless and SDL integration tests
+tests/                  Headless, SDL integration, and bytecode fuzz tests
 docs/                   Design, spec, testing, verification, portfolio notes, ADRs
 scripts/                Idempotent quality and reproduction automation
-.github/workflows/      Linux/macOS CI
+.github/workflows/      Linux/macOS application CI and Windows core CI
 ```
 
 ## Limitations
@@ -230,7 +242,8 @@ scripts/                Idempotent quality and reproduction automation
 This repository demonstrates instruction decoding, bit-level arithmetic, explicit state
 invariants, quirk-driven compatibility, deterministic testing, RAII around C APIs,
 real-time scheduling, reproducible binary generation, dependency pinning, sanitizers,
-static analysis, CI design, documentation, and reviewable Git history.
+coverage-guided fuzzing, static analysis, cross-platform CI design, documentation, and
+reviewable Git history.
 
 ByteChip8 is available under the [MIT License](LICENSE). Dependency licenses and
 specification references are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

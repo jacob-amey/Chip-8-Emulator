@@ -15,6 +15,8 @@ semantic versioning for documented releases.
 - SDL platform and end-to-end process integration tests
 - Release identity through `--version` and a Finder-launchable macOS app bundle
 - Debug/Release/sanitizer verification, format/static-analysis scripts, a measured 90%
-  production coverage gate, clean-checkout verification, and Linux/macOS CI
+  production coverage gate, clean-checkout verification, and Linux/macOS/Windows CI
+- Sanitizer-backed bytecode fuzzing for both compatibility profiles, with libFuzzer in Linux
+  CI and a deterministic mutation fallback for toolchains without its runtime
 - Architecture, specification, reviewer, testing, portfolio, contribution, license, and
   decision docs

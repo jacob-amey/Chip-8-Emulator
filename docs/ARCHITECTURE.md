@@ -26,6 +26,7 @@ flowchart LR
     TESTS[Headless tests] --> CORE
     TESTS --> SCHED
     TESTS --> BUILDER
+    FUZZ[Bounded fuzz boundary] --> CORE
 ```
 
 ## Component boundaries
@@ -48,6 +49,16 @@ before execution and is absent from the hot path when disabled.
 files, empty files, size errors, open failures, and short reads. `Chip8::load_rom` repeats
 the in-memory boundary checks because callers may supply bytes without using the file
 loader. Loading resets the machine and copies the program at `0x200`.
+
+### Fuzz boundary
+
+The fuzz target is another headless client of the public core API. It maps each input to a
+valid-sized in-memory ROM, deterministic random/key streams, explicit timer ticks, and a
+bounded number of `step()` calls under both profiles. Typed `ExecutionError` outcomes are
+part of the expected decoder contract; all other exceptions and sanitizer diagnostics
+remain failures. The same entry point is linked either to libFuzzer or to a deterministic
+mutation driver, so local toolchain availability changes corpus guidance rather than the
+system under test.
 
 ### Compatibility
 

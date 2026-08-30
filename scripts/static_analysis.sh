@@ -29,6 +29,8 @@ sources=(
   "${project_root}/src/bytepong/rom_builder.cpp"
   "${project_root}/src/bytepong/bytepong_program.cpp"
   "${project_root}/src/app/cli.cpp"
+  "${project_root}/tests/fuzz/chip8_fuzz.cpp"
+  "${project_root}/tests/fuzz/fuzz_standalone_main.cpp"
   "${project_root}/tools/bytepong_main.cpp"
 )
 
