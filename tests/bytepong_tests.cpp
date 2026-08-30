@@ -1,0 +1,115 @@
+/** @file bytepong_tests.cpp */
+#include "chip8/bytepong_program.hpp"
+#include "chip8/chip8.hpp"
+#include "chip8/rom_builder.hpp"
+#include "chip8/rom_loader.hpp"
+#include "test_harness.hpp"
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <filesystem>
+#include <set>
+#include <string>
+#include <vector>
+
+namespace {
+
+std::size_t display_hash(const chip8::Chip8& machine) {
+    std::size_t hash = 1469598103934665603ULL;
+    for (const auto pixel : machine.display()) {
+        hash ^= pixel;
+        hash *= 1099511628211ULL;
+    }
+    return hash;
+}
+
+} // namespace
+
+TEST_CASE("ROM builder rejects duplicate and unresolved labels") {
+    chip8::rom::RomBuilder duplicate;
+    duplicate.label("same");
+    CHECK_THROWS_AS(duplicate.label("same"), std::invalid_argument);
+
+    chip8::rom::RomBuilder unresolved;
+    unresolved.address_instruction(0x1000U, "missing");
+    CHECK_THROWS_AS(unresolved.finish(), std::logic_error);
+}
+
+TEST_CASE("ROM builder resolves forward labels to absolute CHIP-8 addresses") {
+    chip8::rom::RomBuilder builder;
+    builder.address_instruction(0x1000U, "target");
+    builder.instruction(0x00E0U);
+    builder.label("target");
+    builder.instruction(0x00EEU);
+    CHECK(builder.finish() ==
+          std::vector<std::uint8_t>({0x12U, 0x04U, 0x00U, 0xE0U, 0x00U, 0xEEU}));
+}
+
+TEST_CASE("BytePong generation is deterministic and matches the committed ROM") {
+    const auto first = chip8::bytepong::build_rom();
+    const auto second = chip8::bytepong::build_rom();
+    CHECK(first == second);
+    CHECK(first.size() > 150U);
+    CHECK(first.size() <= chip8::Chip8::max_rom_size);
+    const auto generated = chip8::load_rom_file(BYTEPONG_GENERATED_ROM);
+    const auto committed = chip8::load_rom_file(BYTEPONG_COMMITTED_ROM);
+    CHECK(first == generated);
+    CHECK(first == committed);
+}
+
+TEST_CASE("BytePong deterministic smoke execution animates a meaningful display") {
+    chip8::Chip8 machine(chip8::ProfileName::chip48, 7U);
+    const auto rom = chip8::bytepong::build_rom();
+    machine.load_rom(rom);
+    std::set<std::size_t> frames;
+    std::size_t maximum_lit = 0U;
+    bool delay_timer_observed = false;
+    bool sound_timer_observed = false;
+    bool score_change_observed = false;
+
+    for (std::size_t cycle = 0; cycle < 8'000U; ++cycle) {
+        machine.step();
+        delay_timer_observed = delay_timer_observed || machine.delay_timer() > 0U;
+        sound_timer_observed = sound_timer_observed || machine.sound_timer() > 0U;
+        score_change_observed =
+            score_change_observed || machine.registers()[8] > 0U || machine.registers()[9] > 0U;
+        if (cycle % 12U == 0U) {
+            machine.tick_timers();
+            frames.insert(display_hash(machine));
+            const auto lit = static_cast<std::size_t>(
+                std::ranges::count(machine.display(), static_cast<std::uint8_t>(1U)));
+            maximum_lit = std::max(maximum_lit, lit);
+        }
+    }
+    CHECK(frames.size() >= 8U);
+    CHECK(maximum_lit >= 30U);
+    CHECK(delay_timer_observed);
+    CHECK(sound_timer_observed);
+    CHECK(score_change_observed);
+    CHECK(machine.executed_instructions() == 8'000U);
+}
+
+TEST_CASE("BytePong reads keypad state and reset restores both scores") {
+    chip8::Chip8 machine;
+    const auto rom = chip8::bytepong::build_rom();
+    machine.load_rom(rom);
+    machine.set_key(0x4U, true); // Left paddle down.
+    for (std::size_t cycle = 0; cycle < 500U; ++cycle) {
+        machine.step();
+        if (cycle % 12U == 0U) {
+            machine.tick_timers();
+        }
+    }
+    CHECK(machine.registers()[2] > 12U);
+    machine.set_key(0x4U, false);
+    machine.set_key(0x0U, true);
+    for (std::size_t cycle = 0; cycle < 150U; ++cycle) {
+        machine.step();
+        if (cycle % 12U == 0U) {
+            machine.tick_timers();
+        }
+    }
+    CHECK(machine.registers()[8] == 0U);
+    CHECK(machine.registers()[9] == 0U);
+}

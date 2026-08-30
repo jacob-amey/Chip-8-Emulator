@@ -1,0 +1,17 @@
+# Project-local tools and all generated build products.
+.tools/
+build*/
+out/
+
+# IDE, operating-system, coverage, and crash artifacts.
+.DS_Store
+.idea/
+.vscode/
+*.gcda
+*.gcno
+*.profraw
+*.profdata
+*.dSYM/
+/core
+/core.*
+bytepong-screenshot.bmp

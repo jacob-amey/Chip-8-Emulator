@@ -1,0 +1,35 @@
+include_guard(GLOBAL)
+
+# Applies strict diagnostics only to first-party targets; third-party SDL sources keep
+# their upstream warning policy and therefore cannot destabilize verification builds.
+function(chip8_set_project_options target)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4 /permissive-)
+        if(CHIP8_WARNINGS_AS_ERRORS)
+            target_compile_options(${target} PRIVATE /WX)
+        endif()
+    else()
+        target_compile_options(
+            ${target}
+            PRIVATE
+                -Wall
+                -Wextra
+                -Wpedantic
+                -Wconversion
+                -Wsign-conversion
+                -Wshadow
+                -Wold-style-cast
+                -Wnon-virtual-dtor)
+        if(CHIP8_WARNINGS_AS_ERRORS)
+            target_compile_options(${target} PRIVATE -Werror)
+        endif()
+    endif()
+
+    if(CHIP8_ENABLE_SANITIZERS)
+        if(MSVC)
+            message(FATAL_ERROR "CHIP8_ENABLE_SANITIZERS is not supported with MSVC")
+        endif()
+        target_compile_options(${target} PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(${target} PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    endif()
+endfunction()

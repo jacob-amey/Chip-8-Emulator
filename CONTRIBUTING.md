@@ -1,0 +1,52 @@
+# Contributing
+
+## Development setup
+
+Follow the README's macOS instructions or allow CMake to fetch pinned SDL2. Keep all build
+products under `build/` or another ignored `build*` directory.
+
+## Change workflow
+
+1. Make one coherent behavior change.
+2. Add or update a descriptive test that exercises the public path.
+3. Run the narrow relevant test binary while iterating.
+4. Run `scripts/check_format.sh --write`, then `scripts/verify.sh` before proposing a commit.
+5. Update the specification, ADRs, README, or changelog when behavior changes.
+
+Do not weaken diagnostics or tests to make a change pass. New public interfaces require
+Doxygen documentation, and non-obvious compatibility or timing decisions require rationale.
+
+## Code style
+
+- C++20, four-space indentation, 100-column target
+- RAII and explicit ownership; no raw owning pointers
+- Fixed-width types for machine state
+- Const-correct, narrow interfaces and no global mutable state
+- Comments explain constraints and decisions, not syntax
+- Conventional Commit subjects in imperative mood
+
+Run formatting with the verified clang-format 21.1.8 policy:
+
+```sh
+scripts/check_format.sh --write
+scripts/check_format.sh --check
+```
+
+## Adding an opcode or profile
+
+Standard CHIP-8 is complete. Extensions must be introduced as an explicit machine mode,
+documented in `docs/CHIP8_SPEC.md`, and tested for valid behavior, invalid encodings,
+boundaries, and interaction with existing profiles. Do not silently change a named profile.
+
+## BytePong changes
+
+Edit `src/bytepong/bytepong_program.cpp`, rebuild, and then deliberately refresh the tracked
+ROM only after reviewing the generated difference:
+
+```sh
+cmake --build build/debug --target bytepong_rom
+cp build/debug/generated/bytepong.ch8 roms/bytepong.ch8
+scripts/reproduce_bytepong.sh
+```
+
+Binary changes must accompany readable source and test updates.

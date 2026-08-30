@@ -1,0 +1,70 @@
+# Portfolio and interview notes
+
+## Thirty-second explanation
+
+ByteChip8 is a C++20 emulator whose deterministic core has no dependency on SDL or real
+time. A scheduler independently accounts for CPU work and 60 Hz timers, while a small RAII
+SDL boundary handles integer rendering, keypad events, and callback audio. I implemented
+the full standard instruction set, modeled historically incompatible behavior as tested
+profiles, and wrote an original Pong-style ROM through a reproducible typed builder.
+
+## Engineering challenges
+
+### Compatibility is data, not scattered conditionals
+
+CHIP-8 is a family of interpreters rather than one perfectly fixed machine. Shifts,
+register transfers, offset jumps, and edge drawing disagree across common implementations.
+I made those choices an immutable `QuirkConfig` selected by a named profile. Tests run the
+same ROM under both configurations, which makes the delta visible and reviewable.
+
+### Real-time behavior without real-time tests
+
+Sleeping inside the core would couple correctness to a host and make tests flaky. The core
+accepts explicit timer ticks, and the scheduler turns elapsed duration into separate CPU and
+60 Hz credits. Tests advance synthetic durations, including irregular fractional frames.
+The application owns the only clock and caps debugger-induced catch-up.
+
+### C callback ownership in modern C++
+
+SDL exposes raw handles and a callback thread. Window and renderer handles use `unique_ptr`
+deleters; the audio device follows SDL's ID lifecycle. The callback sees only a dedicated
+state object with an atomic enable flag—not emulator state—so closing audio before object
+destruction prevents lifetime races.
+
+### A game ROM that is source, artifact, and test fixture
+
+A binary-only bundled game would be hard to audit and reproduce. A full assembler would
+overshadow the emulator. The middle ground is a typed builder with instructions, labels,
+fixups, and data blocks. BytePong remains readable C++, generation is deterministic, and CI
+byte-compares the build artifact with the committed ROM.
+
+## Tradeoffs
+
+- A compact in-project test harness keeps dependency and build surface low. Catch2 or Google
+  Test would add richer filtering/reporting if the suite grew substantially.
+- The application reports status in the window title, preserving every emulated pixel but
+  relying on native window chrome outside fullscreen.
+- Audio is a square wave controlled by the sound timer. This matches CHIP-8's abstract beep
+  while avoiding a mixer or sample asset.
+- Standard CHIP-8 is intentionally complete; Super-CHIP and XO-CHIP are deferred instead of
+  being partially and misleadingly supported.
+
+## Debugging lessons
+
+- Branch tests must track the pre-incremented PC precisely; descriptive tiny-ROM layouts
+  made wrong test expectations obvious.
+- Sprite wrap assertions need both coordinates reasoned independently. An off-right pixel
+  wraps X while a later row can wrap Y without landing at `(0,0)`.
+- Strict conversion warnings surfaced integer-promotion details in opcode construction before
+  they could become platform differences.
+- The first core-only configuration caught an install rule that assumed the SDL target
+  existed, reinforcing that optional component boundaries need their own configuration test.
+
+## Future improvements
+
+- Add Super-CHIP/XO-CHIP as separate machine modes with dedicated conformance ROMs.
+- Add save states with a versioned, endian-independent serialization format.
+- Add a debugger UI for breakpoints, disassembly, memory, and register inspection.
+- Run external public CHIP-8 conformance ROMs while preserving their licenses separately.
+- Add fuzzing for decoder and ROM-loader invariants.
+- Package signed macOS and Linux artifacts after establishing a release pipeline.

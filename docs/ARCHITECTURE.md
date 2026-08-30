@@ -1,0 +1,107 @@
+# Architecture
+
+## Design goals
+
+ByteChip8 separates deterministic emulation from host side effects. A test can execute the
+same ROM, random sequence, input sequence, and timer ticks without initializing SDL or
+sleeping. The desktop application remains a small composition root rather than becoming a
+second emulator implementation.
+
+```mermaid
+flowchart LR
+    CLI[CLI parser] --> APP[Application loop]
+    FILE[ROM loader] --> APP
+    APP --> CORE[CHIP-8 core]
+    APP --> SCHED[Scheduler]
+    APP --> SDL[SDL platform]
+    SCHED -->|CPU cycles| CORE
+    SCHED -->|60 Hz ticks| CORE
+    SDL -->|key state| CORE
+    CORE -->|64x32 pixels| SDL
+    CORE -->|sound timer| SDL
+    SOURCE[Typed BytePong source] --> BUILDER[ROM builder]
+    BUILDER --> ROM[bytepong.ch8]
+    ROM --> FILE
+    TESTS[Headless tests] --> CORE
+    TESTS --> SCHED
+    TESTS --> BUILDER
+```
+
+## Component boundaries
+
+### Machine core
+
+`chip8::Chip8` owns the 4 KB memory array, registers, stack, keys, framebuffer, timers,
+program counter, index register, PRNG, and quirk configuration. `step()` is one atomic
+fetch/decode/execute operation. It either completes or throws an `ExecutionError` before
+performing an invalid host-memory access.
+
+The public API intentionally offers read-only state views. Tests arrange behavior through
+ROM instructions—the same path production uses—instead of mutating internals. Random bytes
+are seedable and can be replaced with a callback. Tracing is an optional callback invoked
+before execution and is absent from the hot path when disabled.
+
+### ROM loading
+
+`load_rom_file` handles file-system concerns and distinguishes missing paths, non-regular
+files, empty files, size errors, open failures, and short reads. `Chip8::load_rom` repeats
+the in-memory boundary checks because callers may supply bytes without using the file
+loader. Loading resets the machine and copies the program at `0x200`.
+
+### Compatibility
+
+Named profiles become a `QuirkConfig` value at construction. Opcode execution reads only
+that immutable value; profile-specific branches do not leak into rendering, input, or CLI
+code. The four modeled decisions are documented in `CHIP8_SPEC.md` and independently
+tested in both directions.
+
+### Scheduling
+
+`Scheduler` converts caller-supplied elapsed nanoseconds into two credits: instructions at
+the configured CPU frequency and timer ticks at 60 Hz. Fractional credit is retained to
+avoid drift. It neither sleeps nor calls the VM, making irregular-frame behavior directly
+testable. The application caps a single host-frame delta at 250 ms to prevent a debugger
+pause from causing a long catch-up burst.
+
+### SDL platform
+
+`SdlPlatform` is the only production component that includes SDL headers. It owns the
+window and renderer with `unique_ptr` custom deleters, owns the audio device by SDL ID, and
+closes resources before the final `SDL_Quit`.
+
+The renderer uses the fixed 64×32 logical canvas, nearest-neighbor scaling, and SDL integer
+scaling. Runtime status appears in the window title rather than consuming emulated pixels.
+The audio callback reads one atomic enable flag and maintains its own phase; the main
+thread never shares VM state with the callback.
+
+### Application composition
+
+`main` owns the loaded ROM bytes, `Chip8`, `Scheduler`, and `SdlPlatform`. Each iteration:
+
+1. Pump SDL events and apply runtime commands.
+2. Measure and cap elapsed host time.
+3. Ask the scheduler for due CPU and timer work when not paused.
+4. Execute instructions, then explicit timer ticks.
+5. Derive buzzer state from pause, mute, and the sound timer.
+6. Render the current framebuffer and process capture requests.
+
+Reset reloads the retained ROM bytes and clears scheduler credit. Pause also clears credit,
+so resume cannot replay time spent paused.
+
+## BytePong ownership and reproducibility
+
+`bytepong_program.cpp` is the editable game source. Its helpers encode named CHIP-8
+operations, and `RomBuilder` supplies labels, address fixups, data emission, and validation.
+The tool is intentionally not a text parser or general assembler.
+
+CMake generates `build/.../generated/bytepong.ch8` before the application and tests.
+`scripts/reproduce_bytepong.sh` compares that output byte for byte with the tracked
+`roms/bytepong.ch8`. The default application path points at the generated build artifact,
+so development always exercises the current source.
+
+## Error model
+
+Configuration errors use `CliError`, file validation uses `RomError`, and machine invariant
+violations use `ExecutionError`. The composition root catches standard exceptions, prints
+one actionable line, and returns nonzero. Expected optional-audio failure produces a warning
+and a muted but otherwise functional emulator.

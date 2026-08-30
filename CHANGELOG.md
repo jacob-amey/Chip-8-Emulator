@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes follow a simplified Keep a Changelog structure. The project uses
+semantic versioning for documented releases.
+
+## [1.0.0] - 2026-08-30
+
+### Added
+
+- Complete standard CHIP-8 core with COSMAC VIP and CHIP-48 profiles
+- SDL2 graphics, keypad input, independent timing, buzzer, fullscreen, and screenshots
+- Validated CLI, optional instruction trace, deterministic PRNG configuration
+- Original two-player BytePong source, generator, ROM, and screenshot
+- Headless opcode, compatibility, scheduling, CLI, builder, and game tests
+- SDL platform and end-to-end process integration tests
+- Debug/Release/sanitizer verification, format/static-analysis scripts, and Linux/macOS CI
+- Architecture, specification, testing, portfolio, contribution, license, and decision docs
