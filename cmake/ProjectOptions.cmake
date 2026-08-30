@@ -32,4 +32,13 @@ function(chip8_set_project_options target)
         target_compile_options(${target} PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
         target_link_options(${target} PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
     endif()
+
+    if(CHIP8_ENABLE_COVERAGE)
+        if(NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+            message(FATAL_ERROR "CHIP8_ENABLE_COVERAGE requires Clang or Apple Clang")
+        endif()
+        target_compile_options(
+            ${target} PRIVATE -O0 -g -fprofile-instr-generate -fcoverage-mapping)
+        target_link_options(${target} PRIVATE -fprofile-instr-generate -fcoverage-mapping)
+    endif()
 endfunction()

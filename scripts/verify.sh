@@ -45,6 +45,9 @@ verify_configuration release Release
 if [[ "${CHIP8_SKIP_SANITIZERS:-0}" != "1" ]]; then
   verify_configuration sanitize Debug -DCHIP8_ENABLE_SANITIZERS=ON
 fi
+if [[ "${CHIP8_SKIP_COVERAGE:-0}" != "1" ]]; then
+  "${project_root}/scripts/coverage.sh"
+fi
 git -C "${project_root}" diff --check
 
 echo "verification gate: all requested checks passed"

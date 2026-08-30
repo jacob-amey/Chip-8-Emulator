@@ -20,8 +20,15 @@
 namespace {
 
 std::filesystem::path default_rom_path(const std::filesystem::path& executable) {
-    // Installed packages place the ROM beside the bin/share hierarchy. Development builds
-    // fall back to the CMake-generated path so source changes are exercised immediately.
+    // A macOS app bundle carries BytePong in Contents/Resources so Finder launches remain
+    // self-contained. Conventional installs use the bin/share hierarchy; development builds
+    // fall back to the generated path so source changes are exercised immediately.
+    const auto bundle_candidate =
+        (std::filesystem::absolute(executable).parent_path() / ".." / "Resources" / "bytepong.ch8")
+            .lexically_normal();
+    if (std::filesystem::is_regular_file(bundle_candidate)) {
+        return bundle_candidate;
+    }
     const auto installed_candidate = (std::filesystem::absolute(executable).parent_path() / ".." /
                                       "share" / "bytechip8" / "bytepong.ch8")
                                          .lexically_normal();
@@ -48,6 +55,10 @@ int main(const int argc, const char* const argv[]) {
         const auto options = chip8::app::parse_options(argc, argv);
         if (options.show_help) {
             std::cout << chip8::app::help_text();
+            return 0;
+        }
+        if (options.show_version) {
+            std::cout << chip8::app::version_text();
             return 0;
         }
 

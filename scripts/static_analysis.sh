@@ -20,7 +20,7 @@ if command -v pkg-config >/dev/null 2>&1 && pkg-config --exists sdl2; then
 fi
 
 common_flags=(--analyze -Xanalyzer -analyzer-output=text -o /dev/null -std=c++20
-  -I"${project_root}/include" -I"${project_root}/src")
+  '-DBYTECHIP8_VERSION="analysis"' -I"${project_root}/include" -I"${project_root}/src")
 sources=(
   "${project_root}/src/core/chip8.cpp"
   "${project_root}/src/core/compatibility.cpp"

@@ -10,6 +10,11 @@ option(CHIP8_BUILD_APP "Build the SDL desktop application" ON)
 option(CHIP8_FETCH_SDL "Fetch pinned SDL2 when an exact system package is unavailable" ON)
 option(CHIP8_WARNINGS_AS_ERRORS "Promote warnings in project code to errors" OFF)
 option(CHIP8_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(CHIP8_ENABLE_COVERAGE "Instrument first-party targets for LLVM source coverage" OFF)
+
+if(CHIP8_ENABLE_SANITIZERS AND CHIP8_ENABLE_COVERAGE)
+    message(FATAL_ERROR "Sanitizers and source coverage must use separate build directories")
+endif()
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(ProjectOptions)
@@ -37,6 +42,7 @@ add_library(ByteChip8::cli ALIAS chip8_cli)
 target_include_directories(chip8_cli PUBLIC src)
 target_compile_features(chip8_cli PUBLIC cxx_std_20)
 target_link_libraries(chip8_cli PUBLIC ByteChip8::core)
+target_compile_definitions(chip8_cli PRIVATE BYTECHIP8_VERSION="${PROJECT_VERSION}")
 chip8_set_project_options(chip8_cli)
 
 add_executable(bytepong_builder tools/bytepong_main.cpp)
@@ -79,16 +85,47 @@ if(CHIP8_BUILD_APP)
     target_link_libraries(chip8_sdl PUBLIC ByteChip8::core SDL2::SDL2)
     chip8_set_project_options(chip8_sdl)
 
+    function(bytechip8_configure_frontend target)
+        add_dependencies(${target} bytepong_rom)
+        target_include_directories(${target} PRIVATE src)
+        target_compile_definitions(
+            ${target} PRIVATE BYTEPONG_ROM_PATH="${BYTEPONG_GENERATED_ROM}")
+        target_link_libraries(${target} PRIVATE ByteChip8::cli ByteChip8::sdl)
+        if(TARGET SDL2::SDL2main)
+            target_link_libraries(${target} PRIVATE SDL2::SDL2main)
+        endif()
+        chip8_set_project_options(${target})
+    endfunction()
+
     add_executable(bytechip8 src/app/main.cpp)
-    add_dependencies(bytechip8 bytepong_rom)
-    target_include_directories(bytechip8 PRIVATE src)
-    target_compile_definitions(
-        bytechip8 PRIVATE BYTEPONG_ROM_PATH="${BYTEPONG_GENERATED_ROM}")
-    target_link_libraries(bytechip8 PRIVATE ByteChip8::cli ByteChip8::sdl)
-    if(TARGET SDL2::SDL2main)
-        target_link_libraries(bytechip8 PRIVATE SDL2::SDL2main)
+    bytechip8_configure_frontend(bytechip8)
+
+    if(APPLE)
+        # Preserve the command-line binary for scripts while also producing a Finder-launchable
+        # bundle whose embedded ROM makes the default experience self-contained.
+        add_executable(bytechip8_app MACOSX_BUNDLE src/app/main.cpp)
+        bytechip8_configure_frontend(bytechip8_app)
+        set_target_properties(
+            bytechip8_app
+            PROPERTIES OUTPUT_NAME "ByteChip8"
+                       MACOSX_BUNDLE_BUNDLE_NAME "ByteChip8"
+                       MACOSX_BUNDLE_GUI_IDENTIFIER "dev.bytechip8.emulator"
+                       MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+                       MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+                       MACOSX_BUNDLE_LONG_VERSION_STRING "ByteChip8 ${PROJECT_VERSION}"
+                       MACOSX_BUNDLE_INFO_STRING "ByteChip8 ${PROJECT_VERSION}"
+                       MACOSX_BUNDLE_COPYRIGHT "Copyright 2026 ByteChip8 contributors")
+        add_custom_command(
+            TARGET bytechip8_app
+            POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E make_directory
+                    "$<TARGET_BUNDLE_CONTENT_DIR:bytechip8_app>/Resources"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                    "${BYTEPONG_GENERATED_ROM}"
+                    "$<TARGET_BUNDLE_CONTENT_DIR:bytechip8_app>/Resources/bytepong.ch8"
+            COMMENT "Embedding BytePong in the macOS application bundle"
+            VERBATIM)
     endif()
-    chip8_set_project_options(bytechip8)
 endif()
 
 if(BUILD_TESTING)
@@ -103,6 +140,7 @@ if(BUILD_TESTING)
     add_dependencies(chip8_tests bytepong_rom)
     target_include_directories(chip8_tests PRIVATE tests)
     target_compile_definitions(chip8_tests PRIVATE
+        BYTECHIP8_TEST_VERSION="${PROJECT_VERSION}"
         BYTEPONG_GENERATED_ROM="${BYTEPONG_GENERATED_ROM}"
         BYTEPONG_COMMITTED_ROM="${CMAKE_CURRENT_SOURCE_DIR}/roms/bytepong.ch8")
     target_link_libraries(chip8_tests PRIVATE ByteChip8::bytepong ByteChip8::cli)
@@ -120,6 +158,7 @@ if(BUILD_TESTING)
             PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy" TIMEOUT 10)
 
         add_test(NAME chip8.app_help COMMAND bytechip8 --help)
+        add_test(NAME chip8.app_version COMMAND bytechip8 --version)
         add_test(
             NAME chip8.bytepong_sdl_smoke
             COMMAND bytechip8 --mute --hz 5000 --scale 2
@@ -128,11 +167,25 @@ if(BUILD_TESTING)
         set_tests_properties(
             chip8.bytepong_sdl_smoke
             PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy" TIMEOUT 10)
+
+        if(APPLE)
+            add_test(
+                NAME chip8.bytepong_bundle_smoke
+                COMMAND bytechip8_app --mute --hz 5000 --scale 2
+                        --screenshot "${CMAKE_CURRENT_BINARY_DIR}/bytepong-bundle-smoke.bmp"
+                        --screenshot-after 1000 --exit-after-screenshot)
+            set_tests_properties(
+                chip8.bytepong_bundle_smoke
+                PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy" TIMEOUT 10)
+        endif()
     endif()
 endif()
 
 if(CHIP8_BUILD_APP)
     install(TARGETS bytechip8 RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+    if(APPLE)
+        install(TARGETS bytechip8_app BUNDLE DESTINATION ".")
+    endif()
     install(FILES "${BYTEPONG_GENERATED_ROM}" DESTINATION "${CMAKE_INSTALL_DATADIR}/bytechip8")
     install(FILES README.md LICENSE THIRD_PARTY_NOTICES.md
             DESTINATION "${CMAKE_INSTALL_DOCDIR}")

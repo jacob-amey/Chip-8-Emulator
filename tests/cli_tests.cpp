@@ -58,3 +58,10 @@ TEST_CASE("help text describes required options controls and BytePong mapping") 
     CHECK(help.find("F11 fullscreen") != std::string::npos);
     CHECK(help.find("BytePong") != std::string::npos);
 }
+
+TEST_CASE("CLI version flag exposes the configured release without starting SDL") {
+    const char* argv[] = {"bytechip8", "--version"};
+    const auto options = chip8::app::parse_options(2, argv);
+    CHECK(options.show_version);
+    CHECK(chip8::app::version_text() == std::string("ByteChip8 ") + BYTECHIP8_TEST_VERSION + "\n");
+}

@@ -24,6 +24,7 @@ struct Options {
     bool mute{};
     bool trace{};
     bool show_help{};
+    bool show_version{};
     std::filesystem::path screenshot_path;
     std::size_t screenshot_after_cycles{8'000U};
     bool exit_after_screenshot{};
@@ -40,5 +41,8 @@ public:
 
 /** Returns complete, stable help text. */
 [[nodiscard]] std::string help_text();
+
+/** Returns the release identity compiled from the CMake project version. */
+[[nodiscard]] std::string version_text();
 
 } // namespace chip8::app

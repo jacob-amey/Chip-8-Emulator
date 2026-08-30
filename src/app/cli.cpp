@@ -50,6 +50,8 @@ Options parse_options(const int argc, const char* const argv[]) {
         const std::string_view argument(argv[index]);
         if (argument == "--help" || argument == "-h") {
             options.show_help = true;
+        } else if (argument == "--version" || argument == "-V") {
+            options.show_version = true;
         } else if (argument == "--rom") {
             options.rom_path = require_value(argc, argv, index, argument);
         } else if (argument == "--profile") {
@@ -121,6 +123,7 @@ Options:
   --screenshot PATH         Save an actual SDL renderer capture as BMP
   --screenshot-after N      Capture after N executed cycles (default: 8000)
   --exit-after-screenshot   Exit immediately after a requested capture
+  -V, --version             Show the ByteChip8 release version
   -h, --help                Show this help
 
 Runtime controls:
@@ -129,6 +132,10 @@ Runtime controls:
 
 BytePong: left paddle = 1/Q, right paddle = 4/R, X = reset match.
 )";
+}
+
+std::string version_text() {
+    return "ByteChip8 " BYTECHIP8_VERSION "\n";
 }
 
 } // namespace chip8::app
