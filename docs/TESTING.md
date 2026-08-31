@@ -13,7 +13,7 @@ large dependency while still returning standard process status to CTest.
 
 ## Coverage focus
 
-The 45 core/CLI cases cover:
+The 47 core/CLI cases cover:
 
 - Reset state, font placement, ROM replacement, and file/in-memory boundaries
 - Every standard opcode family and invalid low-nibble forms
@@ -27,7 +27,8 @@ The 45 core/CLI cases cover:
 - All four compatibility differences in both profiles
 - Trace state and invalid fetch/memory behavior
 - ROM builder label validation, deterministic output, and tracked-ROM equality
-- BytePong display animation, keypad response, reset, loading, and sustained execution
+- BytePong display animation, persistent-court stability between individual instructions,
+  autonomous CPU movement, keypad response, reset, loading, and sustained execution
 - CLI defaults, all options, invalid values, and help content
 - Release-version output without starting SDL
 
@@ -104,7 +105,7 @@ offers a portable deterministic smoke configuration.
 
 Coverage uses Clang's source-based instrumentation, excludes tests, tools, system headers,
 and downloaded dependencies, and measures the portable production libraries through the
-45-case core/CLI executable. The gate requires at least 90% production line coverage. The
+47-case core/CLI executable. The gate requires at least 90% production line coverage. The
 SDL frontend remains covered by dedicated integration and process tests because UI and audio
 backend error paths are more meaningfully tested at their platform boundary.
 
@@ -128,9 +129,10 @@ package. It specifically catches accidental dependencies on ignored or untracked
 
 ## Manual QA checklist
 
-1. Launch without a ROM and confirm BytePong renders with sharp pixels.
-2. Move the left paddle with `1`/`Q` and right paddle with `4`/`R`.
-3. Confirm ball/paddle collision, scoring, reset with `X`, and an audio pulse.
+1. Launch without a ROM and confirm BytePong renders with sharp, non-strobing pixels.
+2. Move the player paddle with `1`/`Q` and confirm the right CPU paddle tracks the ball by
+   itself.
+3. Confirm ball/paddle collision, player and CPU scoring, reset with `X`, and an audio pulse.
 4. Toggle pause, runtime ROM reset, mute, fullscreen, and return to windowed mode.
 5. Resize and confirm only whole logical pixels are displayed.
 6. Capture with `F12`, then exit with `Escape` and confirm normal status.

@@ -110,7 +110,7 @@ Usage:
   bytechip8 [ROM] [options]
   bytechip8 --rom PATH [options]
 
-With no ROM, the bundled two-player BytePong game starts automatically.
+With no ROM, the bundled player-versus-CPU BytePong game starts automatically.
 
 Options:
   --rom PATH                CHIP-8 ROM to load
@@ -130,7 +130,7 @@ Runtime controls:
   1 2 3 4 / Q W E R / A S D F / Z X C V   CHIP-8 hexadecimal keypad
   Space pause/resume   F2 reset   F11 fullscreen   M mute   F12 screenshot   Esc quit
 
-BytePong: left paddle = 1/Q, right paddle = 4/R, X = reset match.
+BytePong: player paddle = 1/Q, CPU controls the right paddle, X = reset match.
 )";
 }
 

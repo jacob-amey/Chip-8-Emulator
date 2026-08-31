@@ -61,3 +61,5 @@ scripts/reproduce_bytepong.sh
 ```
 
 Binary changes must accompany readable source and test updates.
+BytePong changes must also preserve the instruction-by-instruction stable-court regression
+and the headless CPU-opponent behavior test.

@@ -111,6 +111,18 @@ conventional installed share directory, then the generated development path.
 operations, and `RomBuilder` supplies labels, address fixups, data emission, and validation.
 The tool is intentionally not a text parser or general assembler.
 
+BytePong keeps its static court in the CHIP-8 framebuffer and uses XOR drawing to erase and
+replace only a moving paddle, ball, or score glyph. The full-screen clear instruction is
+reserved for startup and explicit reset, so SDL cannot observe a recurring blank court
+between ROM instructions. Collision decisions use ball/paddle coordinates before movement,
+keeping persistent sprite updates reversible.
+
+The human owns the left paddle. A compact CPU routine inside the ROM compares the ball Y
+coordinate with the right paddle center and moves at half the 30 Hz gameplay rate. Keeping
+this logic in bytecode avoids a BytePong-specific host API and makes single-player behavior
+identical in the desktop application, headless tests, screenshots, and other conforming
+CHIP-8 interpreters.
+
 CMake generates `build/.../generated/bytepong.ch8` before the application and tests.
 `scripts/reproduce_bytepong.sh` compares that output byte for byte with the tracked
 `roms/bytepong.ch8`. The default application path points at the generated build artifact,

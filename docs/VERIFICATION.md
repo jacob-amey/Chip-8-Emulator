@@ -1,9 +1,9 @@
 # Verification record
 
-- Date: 2026-08-30 (America/New_York)
+- Date: 2026-08-31 (America/New_York)
 - Source of truth: local macOS run
-- Repository version under test: fuzzing-and-portability polish candidate, followed by
-  post-commit checks
+- Repository version under test: stable-rendering and player-versus-CPU candidate, followed
+  by post-commit checks
 
 ## Environment
 
@@ -37,11 +37,11 @@ skipped. The gate also rebuilt and exercised the fuzz target.
 | Release CTest | 6/6 passed |
 | Debug ASan + UBSan build | Passed |
 | ASan + UBSan CTest | 6/6 passed; no sanitizer diagnostics |
-| Headless core/CLI harness | 45/45 named cases passed |
+| Headless core/CLI harness | 47/47 named cases passed |
 | SDL platform harness | 3/3 named cases passed with dummy drivers |
 | Process integration | CLI and native-bundle BytePong capture/exit checks passed |
-| Production source coverage | 93.26% lines; 90% floor passed |
-| Core execution coverage | `chip8.cpp`: 96.59% lines, 94.81% branches |
+| Production source coverage | 94.17% lines; 90% floor passed |
+| Core execution coverage | `chip8.cpp`: 96.59% lines, 95.45% branches |
 | clang-format 21.1.8 | Passed with `--dry-run --Werror` |
 | Apple Clang static analyzer | Passed across all production and tool `.cpp` files |
 | Bounded fuzz gate | 20,000 deterministic inputs passed under ASan + UBSan |
@@ -52,8 +52,8 @@ Before the full gate, the same fuzz boundary completed a focused 100,000-input r
 sanitizer diagnostics, unexpected exceptions, hangs, or crashes. Both runs exercised every
 input under the CHIP-48 and COSMAC VIP profiles.
 
-The full production coverage summary also reported 92.52% regions, 95.16% functions, and
-85.66% branches. Tests, development tools, system headers, and downloaded dependencies are
+The full production coverage summary also reported 92.58% regions, 95.38% functions, and
+86.03% branches. Tests, development tools, system headers, and downloaded dependencies are
 excluded from that measurement.
 
 `clang-tidy` was not installed, and no global package installation was performed. The Apple
@@ -70,15 +70,17 @@ runs.
 
 ## BytePong evidence
 
-- Generated/tracked ROM size: 246 bytes
-- ROM SHA-256: `6f9cc791e840fda5a694a9479120c29897ea06080e1066638d588105efe68c24`
+- Generated/tracked ROM size: 478 bytes
+- ROM SHA-256: `896e3505a0b9ddc56f70738c652f8b887648384f3d869438358335f746a34596`
 - Gameplay screenshot: `docs/assets/bytepong-gameplay.png`, 768×384 RGBA PNG
-- Screenshot SHA-256: `c69a83138c28538ba872d973f508b2d799fc6ab5510548393e2b5cca8dae5c9d`
+- Screenshot SHA-256: `8a1a41e42733376b991ad0abd4229d111ebaa54dd7fd6fd4bc0585cac2297323`
 
 The committed screenshot was captured from the actual SDL renderer after 8,000 instructions
-of the generated ROM. It visibly records a 1–0 score, proving gameplay state progressed
-beyond the initial frame. The smoke test also observed changing frame hashes, delay-timer
-use, sound-timer use, scoring, keypad-driven paddle movement, and reset behavior.
+of the generated ROM. It visibly records a 3–3 player/CPU score and the CPU paddle tracking
+the ball, proving autonomous gameplay progressed beyond the initial frame. The smoke tests
+also observed changing frame hashes, a stable court between individual instructions,
+autonomous CPU movement, delay-timer use, sound-timer use, scoring, keypad-driven player
+movement, and reset behavior.
 
 ## Native app, install, and package evidence
 
@@ -88,26 +90,24 @@ tracked ROM byte for byte, and installation into an isolated prefix preserved th
 CLI, shared-data ROM, license, notices, README, and documentation.
 
 The Release CLI found the installed shared-data ROM, ran through SDL's dummy drivers,
-captured a frame, and exited cleanly. CPack generated `ByteChip8-1.0.0-Darwin.zip`; packages
+captured a frame, and exited cleanly. CPack generated `ByteChip8-1.1.0-Darwin.zip`; packages
 remain ignored build artifacts rather than committed binaries. The bundle is intentionally
 unsigned and not notarized and uses the documented SDL2 shared runtime.
 
 ## Visible desktop QA
 
-Computer-assisted UI inspection successfully launched the actual Release `ByteChip8.app`.
-The visible native window title read `ByteChip8 - BytePong | RUNNING | 700 Hz | AUDIO`, and
-the observed window showed BytePong's crisp dark canvas and mint paddles. This demonstrates
-that Finder-style bundle startup, embedded-ROM discovery, native SDL window creation, and
-visible rendering work on the local Mac.
+Computer-assisted UI inspection launched the actual Release `ByteChip8.app`. Multiple live
+gameplay observations retained the complete dark court and mint net while scores advanced
+from 0–0 to 7–6; the right CPU paddle visibly changed position without second-player input.
+Together with the regression test that samples the framebuffer after every instruction,
+this verifies the recurring full-screen strobe has been removed.
 
-The Mac locked before the remaining interactive sequence could be completed. Consequently,
-this record does **not** claim direct visible or audible confirmation of paddle movement,
-pause/resume, reset, mute, fullscreen/windowed transitions, resize behavior, hardware audio,
-or interactive close. Their automated boundary equivalents did pass: SDL recognized the
-complete runtime command set, mapped host keys to the virtual keypad, exercised BytePong
-input/reset/sound-timer behavior, rendered authentic captures, and exited cleanly. A developer
-can complete the remaining observation in under two minutes using the checklist in
-`TESTING.md`.
+Pause/resume and mute changed the native title state, fullscreen entered and returned to a
+window, reset while paused cleared the VM, resume rebuilt a 0–0 court, and Escape closed the
+app. The complete SDL command mapping and player keypad path also passed automated boundary
+tests. Synthesized UI taps were too brief to represent a held `1`/`Q` paddle input reliably,
+and hardware audio was not audibly assessed; keypad-driven player movement and sound-timer
+activation passed headlessly.
 
 ## Repository independence and hygiene
 
@@ -122,4 +122,4 @@ entries passed, BytePong matched byte for byte, and CPack generated the Darwin Z
 Before commit, the source tree was scanned for secrets, private keys, machine-specific build
 paths, unfinished-work markers, debug output, crash artifacts, and non-allowlisted binaries.
 Build, package, local-tool, and temporary directories are covered by `.gitignore`. The only
-intentional binary source artifacts are the 246-byte original ROM and genuine gameplay PNG.
+intentional binary source artifacts are the 478-byte original ROM and genuine gameplay PNG.

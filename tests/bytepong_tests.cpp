@@ -90,6 +90,49 @@ TEST_CASE("BytePong deterministic smoke execution animates a meaningful display"
     CHECK(machine.executed_instructions() == 8'000U);
 }
 
+TEST_CASE("BytePong retains a stable court between gameplay updates") {
+    chip8::Chip8 machine(chip8::ProfileName::chip48, 7U);
+    machine.load_rom(chip8::bytepong::build_rom());
+    bool complete_frame_observed = false;
+    std::size_t minimum_lit_after_complete_frame = chip8::Chip8::display_size;
+
+    for (std::size_t cycle = 0U; cycle < 2'000U; ++cycle) {
+        machine.step();
+        if (cycle % 12U == 0U) {
+            machine.tick_timers();
+        }
+        const auto lit = static_cast<std::size_t>(
+            std::ranges::count(machine.display(), static_cast<std::uint8_t>(1U)));
+        // Once the initial court is visible, ordinary animation must never expose a cleared or
+        // substantially incomplete display to a renderer between CHIP-8 instructions.
+        complete_frame_observed = complete_frame_observed || lit >= 30U;
+        if (complete_frame_observed) {
+            minimum_lit_after_complete_frame = std::min(minimum_lit_after_complete_frame, lit);
+        }
+    }
+
+    CHECK(complete_frame_observed);
+    CHECK(minimum_lit_after_complete_frame >= 20U);
+}
+
+TEST_CASE("BytePong CPU opponent moves without second-player input") {
+    chip8::Chip8 machine(chip8::ProfileName::chip48, 7U);
+    machine.load_rom(chip8::bytepong::build_rom());
+    bool cpu_movement_observed = false;
+
+    for (std::size_t cycle = 0U; cycle < 2'000U; ++cycle) {
+        machine.step();
+        if (cycle % 12U == 0U) {
+            machine.tick_timers();
+        }
+        cpu_movement_observed = cpu_movement_observed || machine.registers()[3] != 12U;
+    }
+
+    CHECK(cpu_movement_observed);
+    CHECK(machine.registers()[3] <= 27U);
+    CHECK(machine.registers()[2] == 12U);
+}
+
 TEST_CASE("BytePong reads keypad state and reset restores both scores") {
     chip8::Chip8 machine;
     const auto rom = chip8::bytepong::build_rom();

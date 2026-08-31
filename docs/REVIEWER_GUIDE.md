@@ -52,11 +52,15 @@ ROM, and package from a local clone without relying on untracked files.
 - **Original executable artifact:** BytePong is readable typed source, a byte-reproducible
   ROM, a gameplay fixture, and a demonstration of input, drawing, collisions, timers, and
   sound.
+- **Game behavior stays in the game:** persistent XOR updates eliminate full-frame flashing,
+  while a deterministic CPU opponent runs entirely as CHIP-8 instructions rather than host
+  shortcuts.
 - **Honest release evidence:** `VERIFICATION.md` records exact local results and limitations;
   it does not turn a configured CI workflow into a claimed hosted run.
 
 ## Suggested interview demo
 
-Launch BytePong, move both paddles, pause, mute, toggle fullscreen, and reset. Then show one
-quirk test and the ROM reproduction check. This connects visible behavior to the core design
-and verification story in under five minutes.
+Launch BytePong, move the player paddle, and point out the autonomous CPU paddle and stable
+court. Pause, mute, toggle fullscreen, and reset. Then show the stable-frame test, one quirk
+test, and the ROM reproduction check. This connects visible behavior to the core design and
+verification story in under five minutes.

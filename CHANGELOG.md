@@ -3,6 +3,17 @@
 All notable changes follow a simplified Keep a Changelog structure. The project uses
 semantic versioning for documented releases.
 
+## [1.1.0] - 2026-08-31
+
+### Changed
+
+- BytePong is now a single-player game with a deterministic, deliberately beatable CPU
+  controlling the right paddle.
+- BytePong retains its court and incrementally XOR-updates moving sprites, eliminating the
+  recurring full-frame clear that could appear as display strobe.
+- Added instruction-by-instruction frame-stability and autonomous-CPU regression coverage,
+  plus a fresh gameplay capture and updated controls documentation.
+
 ## [1.0.0] - 2026-08-30
 
 ### Added

@@ -40,6 +40,21 @@ overshadow the emulator. The middle ground is a typed builder with instructions,
 fixups, and data blocks. BytePong remains readable C++, generation is deterministic, and CI
 byte-compares the build artifact with the committed ROM.
 
+### Fixing frame strobe inside a single-buffered virtual machine
+
+The first BytePong loop used `00E0` before redrawing every object. Because a CHIP-8
+framebuffer changes immediately after each instruction, the SDL host could correctly present
+that temporary blank state and create a full-screen flash. Adding emulator-specific double
+buffering would hide game behavior and alter every ROM. BytePong now draws its court once,
+then XOR-erases and redraws only the paddle, ball, or score that changes. A regression test
+samples the display after every instruction and proves the initialized court never collapses
+to an incomplete frame during ordinary play.
+
+The CPU opponent also lives inside the ROM rather than the C++ host. It tracks the ball with
+unsigned CHIP-8 register arithmetic and moves every other 30 Hz gameplay tick, making it
+responsive but beatable. This preserves the emulator/game boundary and keeps AI behavior
+deterministic in headless tests.
+
 ### Packaging without splitting the product
 
 Automation benefits from a normal executable, while a macOS reviewer benefits from a
@@ -81,6 +96,8 @@ packages it. That catches the common “works because an ignored file exists” 
   existed, reinforcing that optional component boundaries need their own configuration test.
 - A clean-clone verifier exposed the difference between validating source and validating a
   developer's workspace, so repository independence is now an explicit release property.
+- A failing instruction-by-instruction framebuffer test localized visible strobe to the game
+  ROM's repeated clear instruction, avoiding an unnecessary renderer workaround.
 
 ### Fuzzing an emulator without hiding valid failures
 

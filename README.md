@@ -2,14 +2,15 @@
 
 ByteChip8 is a modern C++20 CHIP-8 emulator built as a compact systems-programming
 portfolio project. It pairs a deterministic, SDL-free emulation core with a narrow SDL2
-platform layer and ships with **BytePong**, an original two-player game generated from
+platform layer and ships with **BytePong**, an original player-versus-CPU game generated from
 human-readable typed source.
 
 ![BytePong gameplay captured from the running SDL renderer](docs/assets/bytepong-gameplay.png)
 
 The screenshot above is an actual 768×384 nearest-neighbor capture from the running
 application. The score, paddles, ball, and center line were produced by the generated
-`bytepong.ch8` ROM through the emulator's normal instruction loop.
+`bytepong.ch8` ROM through the emulator's normal instruction loop. The 3–3 score and tracked
+right paddle are deterministic gameplay state from the built-in CPU opponent.
 
 Reviewing the project for an internship? The [two-minute reviewer guide](docs/REVIEWER_GUIDE.md)
 points to the most representative design, implementation, and test code.
@@ -26,9 +27,10 @@ points to the most representative design, implementation, and test code.
 - Responsive hexadecimal keypad input, pause, reset, fullscreen, mute, and clean exit
 - Low-overhead optional instruction trace
 - Callback-driven 440 Hz buzzer that follows the sound timer
-- Original, reproducibly generated two-player BytePong ROM
+- Original, reproducibly generated player-versus-CPU BytePong ROM
+- Persistent XOR sprite updates that keep the court stable instead of flashing between frames
 - Finder-launchable `ByteChip8.app` on macOS, with BytePong embedded in the bundle
-- 48 named core/platform cases, three cross-platform process checks, and a macOS bundle smoke
+- 50 named core/platform cases, three cross-platform process checks, and a macOS bundle smoke
   check
 - A bounded bytecode fuzz target that exercises both compatibility profiles with
   sanitizer instrumentation
@@ -113,9 +115,9 @@ A 0 B F         Z X C V
 - `F12`: capture `bytepong-screenshot.bmp`
 - `Escape`: clean exit
 
-BytePong uses `1`/`Q` for the left paddle, `4`/`R` for the right paddle, and `X` to
-reset the match and both scores. The first player to any score can continue indefinitely;
-scores roll from 9 back to 0.
+BytePong uses `1`/`Q` for your left paddle and `X` to reset the match and both scores. The
+right paddle is controlled by a deliberately beatable CPU that tracks the ball every other
+movement tick. Play continues indefinitely, and scores roll from 9 back to 0.
 
 ## Compatibility profiles
 
@@ -243,7 +245,8 @@ This repository demonstrates instruction decoding, bit-level arithmetic, explici
 invariants, quirk-driven compatibility, deterministic testing, RAII around C APIs,
 real-time scheduling, reproducible binary generation, dependency pinning, sanitizers,
 coverage-guided fuzzing, static analysis, cross-platform CI design, documentation, and
-reviewable Git history.
+reviewable Git history. BytePong additionally demonstrates compact game AI and flicker-free
+incremental rendering within the constraints of a one-bit virtual framebuffer.
 
 ByteChip8 is available under the [MIT License](LICENSE). Dependency licenses and
 specification references are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
