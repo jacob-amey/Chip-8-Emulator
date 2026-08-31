@@ -116,8 +116,9 @@ repository locally without hardlinks, performs a fresh strict Release build and 
 run, compares the generated ROM, and creates the ZIP package. Its post-commit result is also
 reported in the final handoff.
 
-Post-commit outcome: passed. The clone built both frontends from tracked files, all 6 CTest
-entries passed, BytePong matched byte for byte, and CPack generated the Darwin ZIP.
+Post-commit outcome at `5d23e2b`: passed. The clone built both frontends from tracked files,
+all 6 CTest entries passed, BytePong matched byte for byte, and CPack generated
+`ByteChip8-1.1.0-Darwin.zip`.
 
 Before commit, the source tree was scanned for secrets, private keys, machine-specific build
 paths, unfinished-work markers, debug output, crash artifacts, and non-allowlisted binaries.
