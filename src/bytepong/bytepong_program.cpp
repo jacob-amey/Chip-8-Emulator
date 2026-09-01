@@ -21,6 +21,13 @@ namespace {
 
 using rom::RomBuilder;
 
+// The HUD is drawn into the same 64x32 framebuffer as gameplay. Keeping its geometry named
+// makes score updates agree with startup and documents the deliberately symmetric layout.
+constexpr std::uint8_t divider_x = 31U;
+constexpr std::uint8_t player_score_x = 13U;
+constexpr std::uint8_t cpu_score_x = 46U;
+constexpr std::uint8_t score_y = 8U;
+
 constexpr std::uint16_t reg(const std::uint8_t index) {
     return static_cast<std::uint16_t>(static_cast<unsigned int>(index) * 0x100U);
 }
@@ -113,17 +120,40 @@ std::vector<std::uint8_t> build_rom() {
     // Draw the persistent court once. Moving objects erase and redraw themselves with XOR,
     // preventing the host renderer from ever observing a full-frame clear during gameplay.
     set_index(out, "net_sprite");
-    load(out, 0U, 31U);
-    load(out, 1U, 8U);
+    load(out, 0U, divider_x);
+    load(out, 1U, 0U);
     draw(out, 0U, 1U, 12U);
-    load(out, 1U, 20U);
+    load(out, 1U, 12U);
     draw(out, 0U, 1U, 12U);
-    out.instruction(0xF829U);
-    load(out, 0U, 24U);
+    load(out, 1U, 24U);
+    draw(out, 0U, 1U, 8U);
+
+    // Compact 3x5 lettering makes player ownership obvious without requiring host-rendered
+    // overlays. PLAYER is split into three 8-pixel slices and CPU into two because CHIP-8
+    // sprites are at most eight pixels wide.
+    set_index(out, "player_label_left");
+    load(out, 0U, 4U);
     load(out, 1U, 1U);
     draw(out, 0U, 1U, 5U);
+    set_index(out, "player_label_middle");
+    load(out, 0U, 12U);
+    draw(out, 0U, 1U, 5U);
+    set_index(out, "player_label_right");
+    load(out, 0U, 20U);
+    draw(out, 0U, 1U, 5U);
+    set_index(out, "cpu_label_left");
+    load(out, 0U, 42U);
+    draw(out, 0U, 1U, 5U);
+    set_index(out, "cpu_label_right");
+    load(out, 0U, 50U);
+    draw(out, 0U, 1U, 5U);
+
+    out.instruction(0xF829U);
+    load(out, 0U, player_score_x);
+    load(out, 1U, score_y);
+    draw(out, 0U, 1U, 5U);
     out.instruction(0xF929U);
-    load(out, 0U, 36U);
+    load(out, 0U, cpu_score_x);
     draw(out, 0U, 1U, 5U);
     load(out, 0U, 2U);
     copy(out, 1U, 2U);
@@ -323,8 +353,8 @@ std::vector<std::uint8_t> build_rom() {
     copy(out, 1U, 5U);
     draw(out, 0U, 1U, 1U);
     out.instruction(0xF929U);
-    load(out, 0U, 36U);
-    load(out, 1U, 1U);
+    load(out, 0U, cpu_score_x);
+    load(out, 1U, score_y);
     draw(out, 0U, 1U, 5U); // Erase the old CPU score.
     add(out, 9U, 1U);
     skip_equal(out, 9U, 10U);
@@ -343,8 +373,8 @@ std::vector<std::uint8_t> build_rom() {
     copy(out, 1U, 5U);
     draw(out, 0U, 1U, 1U);
     out.instruction(0xF829U);
-    load(out, 0U, 24U);
-    load(out, 1U, 1U);
+    load(out, 0U, player_score_x);
+    load(out, 1U, score_y);
     draw(out, 0U, 1U, 5U); // Erase the old player score.
     add(out, 8U, 1U);
     skip_equal(out, 8U, 10U);
@@ -380,6 +410,21 @@ std::vector<std::uint8_t> build_rom() {
     constexpr std::array<std::uint8_t, 12> net{0x80U, 0x00U, 0x80U, 0x00U, 0x80U, 0x00U,
                                                0x80U, 0x00U, 0x80U, 0x00U, 0x80U, 0x00U};
     out.data(net);
+    out.label("player_label_left");
+    constexpr std::array<std::uint8_t, 5> player_label_left{0xC8U, 0xA8U, 0xC8U, 0x88U, 0x8EU};
+    out.data(player_label_left);
+    out.label("player_label_middle");
+    constexpr std::array<std::uint8_t, 5> player_label_middle{0x4AU, 0xAAU, 0xE4U, 0xA4U, 0xA4U};
+    out.data(player_label_middle);
+    out.label("player_label_right");
+    constexpr std::array<std::uint8_t, 5> player_label_right{0xECU, 0x8AU, 0xCCU, 0x8AU, 0xEAU};
+    out.data(player_label_right);
+    out.label("cpu_label_left");
+    constexpr std::array<std::uint8_t, 5> cpu_label_left{0xCCU, 0x8AU, 0x8CU, 0x88U, 0xC8U};
+    out.data(cpu_label_left);
+    out.label("cpu_label_right");
+    constexpr std::array<std::uint8_t, 5> cpu_label_right{0xA0U, 0xA0U, 0xA0U, 0xA0U, 0xE0U};
+    out.data(cpu_label_right);
 
     return out.finish();
 }

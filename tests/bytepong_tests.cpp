@@ -6,6 +6,7 @@
 #include "test_harness.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -22,6 +23,20 @@ std::size_t display_hash(const chip8::Chip8& machine) {
         hash *= 1099511628211ULL;
     }
     return hash;
+}
+
+template <std::size_t Height>
+bool sprite_matches(const chip8::Chip8& machine, const std::size_t x, const std::size_t y,
+                    const std::array<std::uint8_t, Height>& rows) {
+    for (std::size_t row = 0U; row < Height; ++row) {
+        for (std::size_t bit = 0U; bit < 8U; ++bit) {
+            const auto expected = static_cast<std::uint8_t>((rows[row] >> (7U - bit)) & 0x01U);
+            if (machine.display()[(y + row) * chip8::Chip8::display_width + x + bit] != expected) {
+                return false;
+            }
+        }
+    }
+    return true;
 }
 
 } // namespace
@@ -113,6 +128,41 @@ TEST_CASE("BytePong retains a stable court between gameplay updates") {
 
     CHECK(complete_frame_observed);
     CHECK(minimum_lit_after_complete_frame >= 20U);
+}
+
+TEST_CASE("BytePong labels both sides centers their scores and spans the field divider") {
+    chip8::Chip8 machine(chip8::ProfileName::chip48, 7U);
+    machine.load_rom(chip8::bytepong::build_rom());
+
+    // Timer ticks are deliberately withheld so initialization completes while all moving
+    // sprites remain at their serve positions.
+    for (std::size_t cycle = 0U; cycle < 100U; ++cycle) {
+        machine.step();
+    }
+
+    for (std::size_t y = 0U; y < chip8::Chip8::display_height; ++y) {
+        // The serve ball occupies the divider's otherwise empty row-15 gap. XOR erasure
+        // restores that gap as soon as movement begins.
+        const auto expected = static_cast<std::uint8_t>(y % 2U == 0U || y == 15U);
+        CHECK(machine.display()[y * chip8::Chip8::display_width + 31U] == expected);
+    }
+
+    constexpr std::array<std::uint8_t, 5> player_left{0xC8U, 0xA8U, 0xC8U, 0x88U, 0x8EU};
+    constexpr std::array<std::uint8_t, 5> player_middle{0x4AU, 0xAAU, 0xE4U, 0xA4U, 0xA4U};
+    constexpr std::array<std::uint8_t, 5> player_right{0xECU, 0x8AU, 0xCCU, 0x8AU, 0xEAU};
+    constexpr std::array<std::uint8_t, 5> cpu_left{0xCCU, 0x8AU, 0x8CU, 0x88U, 0xC8U};
+    constexpr std::array<std::uint8_t, 5> cpu_right{0xA0U, 0xA0U, 0xA0U, 0xA0U, 0xE0U};
+    CHECK(sprite_matches(machine, 4U, 1U, player_left));
+    CHECK(sprite_matches(machine, 12U, 1U, player_middle));
+    CHECK(sprite_matches(machine, 20U, 1U, player_right));
+    CHECK(sprite_matches(machine, 42U, 1U, cpu_left));
+    CHECK(sprite_matches(machine, 50U, 1U, cpu_right));
+
+    // The zero glyph occupies four high bits; checking all eight sprite columns also proves
+    // that each score moved away from the old near-divider position.
+    constexpr std::array<std::uint8_t, 5> zero{0xF0U, 0x90U, 0x90U, 0x90U, 0xF0U};
+    CHECK(sprite_matches(machine, 13U, 8U, zero));
+    CHECK(sprite_matches(machine, 46U, 8U, zero));
 }
 
 TEST_CASE("BytePong CPU opponent moves without second-player input") {

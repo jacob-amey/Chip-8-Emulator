@@ -133,7 +133,7 @@ Runtime controls:
   1 2 3 4 / Q W E R / A S D F / Z X C V   CHIP-8 hexadecimal keypad
   Space pause/resume   F2 reset   F11 fullscreen   M mute   F12 screenshot   Esc quit
 
-BytePong: player paddle = 1/Q, CPU controls the right paddle, X = reset match.
+BytePong: PLAYER (left) = 1/Q, CPU (right) is automatic, X = reset match.
 )";
 }
 

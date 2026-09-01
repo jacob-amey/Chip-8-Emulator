@@ -3,6 +3,17 @@
 All notable changes follow a simplified Keep a Changelog structure. The project uses
 semantic versioning for documented releases.
 
+## [1.3.0] - 2026-09-01
+
+### Changed
+
+- Extended BytePong's dashed center divider through all 32 display rows.
+- Centered the player and CPU scores horizontally within their respective field halves.
+- Added compact ROM-rendered `PLAYER` and `CPU` labels so control ownership is immediately
+  visible without a host-specific overlay.
+- Added pixel-exact framebuffer regression coverage and replaced the gameplay screenshot with
+  a genuine SDL capture of the labeled court.
+
 ## [1.2.0] - 2026-08-31
 
 ### Added

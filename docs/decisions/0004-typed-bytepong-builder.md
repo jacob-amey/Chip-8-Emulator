@@ -12,7 +12,7 @@ the emulator's main purpose.
 ## Decision
 
 Represent BytePong as C++ calls that name instruction intent. A small builder emits opcodes,
-data, labels, and 12-bit address fixups. Track the generated ROM (currently 478 bytes) and
+data, labels, and 12-bit address fixups. Track the generated ROM (currently 539 bytes) and
 byte-compare it in tests and verification.
 
 ## Consequences

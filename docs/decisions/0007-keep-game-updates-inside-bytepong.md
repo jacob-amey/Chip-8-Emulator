@@ -25,12 +25,14 @@ Use option 2. BytePong clears only during initialization or explicit reset. Padd
 ball, and score glyphs erase their old pixels with XOR and immediately draw their new state.
 Coordinate-based collision checks prevent overlapping persistent sprites. The right paddle
 tracks the ball from a ROM routine at half the gameplay update rate so the CPU remains
-beatable.
+beatable. Static ownership cues also remain in the ROM: a full-height divider and compact
+`PLAYER`/`CPU` sprites label the two centered score regions without a host overlay.
 
 ## Consequences
 
 - Ordinary gameplay always retains a meaningful court between individual instructions.
 - Player-versus-CPU behavior works in any compatible CHIP-8 interpreter without host hooks.
 - Stable-frame and autonomous-opponent behavior can be tested headlessly and deterministically.
-- The ROM grows from 246 to 478 bytes but remains far below the 3,584-byte program limit.
+- The original stability/CPU change grew the ROM from 246 to 478 bytes; the later labeled
+  court brings it to 539 bytes, still far below the 3,584-byte program limit.
 - The default bundled game no longer offers a second human-controlled paddle.

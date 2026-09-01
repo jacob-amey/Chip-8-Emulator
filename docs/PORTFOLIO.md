@@ -69,6 +69,11 @@ unsigned CHIP-8 register arithmetic and moves every other 30 Hz gameplay tick, m
 responsive but beatable. This preserves the emulator/game boundary and keeps AI behavior
 deterministic in headless tests.
 
+The polished court is likewise ROM-owned: a dashed divider spans all 32 rows, scores are
+centered within their respective halves, and five fixed-width sprite slices spell `PLAYER`
+and `CPU`. The framebuffer test checks that layout pixel-for-pixel before timer-driven play,
+so presentation changes receive the same deterministic scrutiny as opcode behavior.
+
 ### Packaging without splitting the product
 
 Automation benefits from a normal executable, while a macOS reviewer benefits from a

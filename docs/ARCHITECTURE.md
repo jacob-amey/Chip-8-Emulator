@@ -136,8 +136,10 @@ The tool is intentionally not a text parser or general assembler.
 BytePong keeps its static court in the CHIP-8 framebuffer and uses XOR drawing to erase and
 replace only a moving paddle, ball, or score glyph. The full-screen clear instruction is
 reserved for startup and explicit reset, so SDL cannot observe a recurring blank court
-between ROM instructions. Collision decisions use ball/paddle coordinates before movement,
-keeping persistent sprite updates reversible.
+between ROM instructions. The court draws a full-height center divider and compact `PLAYER`
+and `CPU` sprite labels; score origins are centered independently within their labeled half.
+Collision decisions use ball/paddle coordinates before movement, keeping persistent sprite
+updates reversible.
 
 The human owns the left paddle. A compact CPU routine inside the ROM compares the ball Y
 coordinate with the right paddle center and moves at half the 30 Hz gameplay rate. Keeping

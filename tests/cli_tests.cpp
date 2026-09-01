@@ -69,7 +69,8 @@ TEST_CASE("help text describes required options controls and BytePong mapping") 
     CHECK(help.find("--disassemble") != std::string::npos);
     CHECK(help.find("F11 fullscreen") != std::string::npos);
     CHECK(help.find("BytePong") != std::string::npos);
-    CHECK(help.find("CPU controls the right paddle") != std::string::npos);
+    CHECK(help.find("PLAYER (left) = 1/Q") != std::string::npos);
+    CHECK(help.find("CPU (right) is automatic") != std::string::npos);
 }
 
 TEST_CASE("CLI version flag exposes the configured release without starting SDL") {

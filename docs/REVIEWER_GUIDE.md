@@ -66,8 +66,9 @@ ROM, and package from a local clone without relying on untracked files.
 
 ## Suggested interview demo
 
-Start with a 20-line BytePong disassembly, then launch the game, move the player paddle, and
-point out the autonomous CPU paddle and stable court. Pause, mute, toggle fullscreen, and
-reset. Finish with the exhaustive decoder test, one quirk test, and the ROM reproduction
-check. This connects diagnostic tooling, visible behavior, core design, and verification in
-under five minutes.
+Start with a 20-line BytePong disassembly, then launch the game and use the centered `PLAYER`
+and `CPU` labels to explain the two sides. Move the player paddle and point out the autonomous
+CPU paddle, full-height divider, and stable court. Pause, mute, toggle fullscreen, and reset.
+Finish with the framebuffer-layout test, exhaustive decoder test, and ROM reproduction check.
+This connects diagnostic tooling, visible behavior, core design, and verification in under
+five minutes.

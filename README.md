@@ -9,8 +9,9 @@ human-readable typed source.
 
 The screenshot above is an actual 768×384 nearest-neighbor capture from the running
 application. The score, paddles, ball, and center line were produced by the generated
-`bytepong.ch8` ROM through the emulator's normal instruction loop. The 3–3 score and tracked
-right paddle are deterministic gameplay state from the built-in CPU opponent.
+`bytepong.ch8` ROM through the emulator's normal instruction loop. The centered `PLAYER` and
+`CPU` labels, full-height divider, 1–0 score, and tracked right paddle are deterministic
+gameplay state from the built-in CPU opponent.
 
 Reviewing the project for an internship? The [two-minute reviewer guide](docs/REVIEWER_GUIDE.md)
 points to the most representative design, implementation, and test code.
@@ -29,9 +30,10 @@ points to the most representative design, implementation, and test code.
 - Low-overhead optional instruction trace with VM state and canonical mnemonics
 - Callback-driven 440 Hz buzzer that follows the sound timer
 - Original, reproducibly generated player-versus-CPU BytePong ROM
+- Self-labeling BytePong court with centered side scores and a full-height divider
 - Persistent XOR sprite updates that keep the court stable instead of flashing between frames
 - Finder-launchable `ByteChip8.app` on macOS, with BytePong embedded in the bundle
-- 54 named core/platform cases, four cross-platform process checks, and a macOS bundle smoke
+- 55 named core/platform cases, four cross-platform process checks, and a macOS bundle smoke
   check, including exhaustive classification of all 65,536 opcode encodings
 - A bounded bytecode fuzz target that exercises both compatibility profiles with
   sanitizer instrumentation
@@ -129,7 +131,8 @@ A 0 B F         Z X C V
 
 BytePong uses `1`/`Q` for your left paddle and `X` to reset the match and both scores. The
 right paddle is controlled by a deliberately beatable CPU that tracks the ball every other
-movement tick. Play continues indefinitely, and scores roll from 9 back to 0.
+movement tick. The on-field `PLAYER` and `CPU` labels identify each side. Play continues
+indefinitely, and scores roll from 9 back to 0.
 
 ## Compatibility profiles
 
