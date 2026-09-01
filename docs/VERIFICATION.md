@@ -146,6 +146,10 @@ repository locally without hardlinks, performs a fresh strict Release build and 
 run, compares the generated ROM, and creates the ZIP package. Its post-commit result is also
 reported in the final handoff.
 
+Post-commit outcome at `71677b0`: passed. The clone built both frontends from tracked files,
+all 7 CTest entries passed, the 539-byte BytePong ROM matched byte for byte, and CPack
+generated `ByteChip8-1.3.0-Darwin.zip`.
+
 Before commit, the source tree was scanned for secrets, private keys, machine-specific build
 paths, unfinished-work markers, debug output, crash artifacts, and non-allowlisted binaries.
 Build, package, local-tool, and temporary directories are covered by `.gitignore`. The only
