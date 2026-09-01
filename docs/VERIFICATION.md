@@ -2,7 +2,7 @@
 
 - Date: 2026-09-01 (America/New_York)
 - Source of truth: local macOS run
-- Repository version under test: ByteChip8 1.3.0 labeled-court candidate, followed by
+- Repository version under test: ByteChip8 1.3.1 compact-HUD candidate, followed by
   post-commit checks
 
 ## Environment
@@ -40,7 +40,7 @@ skipped. The gate also rebuilt and exercised the fuzz target.
 | Headless core/CLI harness | 52/52 named cases passed |
 | SDL platform harness | 3/3 named cases passed with dummy drivers |
 | Process integration | Help, version, disassembly, CLI, and native-bundle checks passed |
-| Production source coverage | 95.06% lines; 90% floor passed |
+| Production source coverage | 94.92% lines; 90% floor passed |
 | Core execution coverage | `chip8.cpp`: 96.59% lines, 96.75% branches |
 | clang-format 21.1.8 | Passed with `--dry-run --Werror` |
 | Apple Clang static analyzer | Passed across all production and tool `.cpp` files |
@@ -85,23 +85,24 @@ for every encoding. `disassembler.cpp` measured 98.83% line and 99.06% branch co
 
 ## BytePong evidence
 
-- Generated/tracked ROM size: 539 bytes
-- ROM SHA-256: `3ff7dc54bb131bafdd7edf2a10760a786447d87fba746aa3dd1a8cc1ff1b40bc`
+- Generated/tracked ROM size: 482 bytes
+- ROM SHA-256: `f0a238a0c1433c8099a172d0cf7b0b180d4fe6a7239e6950043a9a72dde055b6`
 - Gameplay screenshot: `docs/assets/bytepong-gameplay.png`, 768×384 RGBA PNG
-- Screenshot SHA-256: `80d610d62141df402d2e837626fd9198ef518582a37d3345dc506f2a930462bf`
+- Screenshot SHA-256: `7bc741c0660261c4373759490b7497cf9f38bf44be8a879528fe07a9314f70c6`
 
 The committed screenshot was captured from the actual Release SDL renderer after 8,000
-instructions of the generated ROM. It visibly records the centered `PLAYER` and `CPU` labels,
-a dashed divider spanning all 32 rows, independently centered scores at 1–0, and the CPU
-paddle tracking the ball. A second capture reproduced the PNG byte for byte. The smoke tests
-also observed changing frame hashes, a stable court between individual instructions,
-autonomous CPU movement, delay-timer use, sound-timer use, scoring, keypad-driven player
-movement, and reset behavior.
+instructions of the generated ROM. It visibly records a dashed divider spanning all 32 rows,
+top-centered scores at 3–0, an unobstructed playfield, and the CPU paddle tracking the ball.
+A second capture reproduced the PNG byte for byte. The smoke tests also observed changing
+frame hashes, a stable court between individual instructions, autonomous CPU movement,
+delay-timer use, sound-timer use, scoring, keypad-driven player movement, and reset behavior.
 
-A dedicated pre-play framebuffer test withholds timer ticks, then compares all five label
-sprite slices, both zero-score glyphs, and every divider row against the intended pixel data.
-It also accounts for the serve ball temporarily occupying the dashed row-15 gap. This makes
-the layout independently verifiable rather than relying only on a screenshot.
+A dedicated pre-play framebuffer test withholds timer ticks, then compares both zero-score
+glyphs and every divider row against the intended pixel data. It scans every pixel in the
+five-row HUD band outside those glyphs to prove the removed labels cannot consume playfield
+space, and accounts for the serve ball temporarily occupying the dashed row-15 gap. This
+makes the layout
+independently verifiable rather than relying only on a screenshot.
 
 ## Native app, install, and package evidence
 
@@ -111,12 +112,12 @@ tracked ROM byte for byte, and installation into an isolated prefix preserved th
 CLI, shared-data ROM, license, notices, README, and documentation.
 
 The Release CLI found the installed shared-data ROM, ran through SDL's dummy drivers,
-captured a frame, and exited cleanly. CPack generated `ByteChip8-1.3.0-Darwin.zip`; packages
+captured a frame, and exited cleanly. CPack generated `ByteChip8-1.3.1-Darwin.zip`; packages
 remain ignored build artifacts rather than committed binaries. The bundle is intentionally
 unsigned and not notarized and uses the documented SDL2 shared runtime.
 
-The 1.3.0 package was inspected after the court-layout change. Its `Info.plist` passed
-`plutil -lint`, reported short version 1.3.0, and its embedded BytePong ROM matched the
+The 1.3.1 package was inspected after the compact-HUD change. Its `Info.plist` passed
+`plutil -lint`, reported short version 1.3.1, and its embedded BytePong ROM matched the
 tracked artifact byte for byte. The archive contains the CLI, native app, ROM, license,
 third-party notices, README, complete documentation set, and all eight ADRs.
 
@@ -128,9 +129,9 @@ from 0–0 to 7–6; the right CPU paddle visibly changed position without secon
 Together with the regression test that samples the framebuffer after every instruction,
 this verifies the recurring full-screen strobe has been removed.
 
-The refreshed 1.3.0 Release capture was visually inspected at its original 768×384 size.
-`PLAYER` is readable above the centered left score, `CPU` is readable above the centered
-right score, and the dashed center line visibly reaches both the top and bottom edges.
+The refreshed 1.3.1 Release capture was visually inspected at its original 768×384 size.
+The two scores sit at the top center of their respective halves, no ownership labels obstruct
+the field, and the dashed center line visibly reaches both the top and bottom edges.
 
 Pause/resume and mute changed the native title state, fullscreen entered and returned to a
 window, reset while paused cleared the VM, resume rebuilt a 0–0 court, and Escape closed the
@@ -146,11 +147,7 @@ repository locally without hardlinks, performs a fresh strict Release build and 
 run, compares the generated ROM, and creates the ZIP package. Its post-commit result is also
 reported in the final handoff.
 
-Post-commit outcome at `71677b0`: passed. The clone built both frontends from tracked files,
-all 7 CTest entries passed, the 539-byte BytePong ROM matched byte for byte, and CPack
-generated `ByteChip8-1.3.0-Darwin.zip`.
-
 Before commit, the source tree was scanned for secrets, private keys, machine-specific build
 paths, unfinished-work markers, debug output, crash artifacts, and non-allowlisted binaries.
 Build, package, local-tool, and temporary directories are covered by `.gitignore`. The only
-intentional binary source artifacts are the 539-byte original ROM and genuine gameplay PNG.
+intentional binary source artifacts are the 482-byte original ROM and genuine gameplay PNG.

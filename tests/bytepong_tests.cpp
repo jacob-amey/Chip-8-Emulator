@@ -130,7 +130,7 @@ TEST_CASE("BytePong retains a stable court between gameplay updates") {
     CHECK(minimum_lit_after_complete_frame >= 20U);
 }
 
-TEST_CASE("BytePong labels both sides centers their scores and spans the field divider") {
+TEST_CASE("BytePong keeps its top HUD compact and spans the field divider") {
     chip8::Chip8 machine(chip8::ProfileName::chip48, 7U);
     machine.load_rom(chip8::bytepong::build_rom());
 
@@ -147,22 +147,24 @@ TEST_CASE("BytePong labels both sides centers their scores and spans the field d
         CHECK(machine.display()[y * chip8::Chip8::display_width + 31U] == expected);
     }
 
-    constexpr std::array<std::uint8_t, 5> player_left{0xC8U, 0xA8U, 0xC8U, 0x88U, 0x8EU};
-    constexpr std::array<std::uint8_t, 5> player_middle{0x4AU, 0xAAU, 0xE4U, 0xA4U, 0xA4U};
-    constexpr std::array<std::uint8_t, 5> player_right{0xECU, 0x8AU, 0xCCU, 0x8AU, 0xEAU};
-    constexpr std::array<std::uint8_t, 5> cpu_left{0xCCU, 0x8AU, 0x8CU, 0x88U, 0xC8U};
-    constexpr std::array<std::uint8_t, 5> cpu_right{0xA0U, 0xA0U, 0xA0U, 0xA0U, 0xE0U};
-    CHECK(sprite_matches(machine, 4U, 1U, player_left));
-    CHECK(sprite_matches(machine, 12U, 1U, player_middle));
-    CHECK(sprite_matches(machine, 20U, 1U, player_right));
-    CHECK(sprite_matches(machine, 42U, 1U, cpu_left));
-    CHECK(sprite_matches(machine, 50U, 1U, cpu_right));
-
-    // The zero glyph occupies four high bits; checking all eight sprite columns also proves
-    // that each score moved away from the old near-divider position.
+    // The score glyphs are centered independently in their halves and occupy the top five
+    // rows. A pixel-exact scan also proves the removed labels cannot consume playfield space.
     constexpr std::array<std::uint8_t, 5> zero{0xF0U, 0x90U, 0x90U, 0x90U, 0xF0U};
-    CHECK(sprite_matches(machine, 13U, 8U, zero));
-    CHECK(sprite_matches(machine, 46U, 8U, zero));
+    CHECK(sprite_matches(machine, 13U, 1U, zero));
+    CHECK(sprite_matches(machine, 46U, 1U, zero));
+    for (std::size_t y = 1U; y <= 5U; ++y) {
+        for (std::size_t x = 0U; x < chip8::Chip8::display_width; ++x) {
+            std::uint8_t expected = 0U;
+            if (x == 31U) {
+                expected = static_cast<std::uint8_t>(y % 2U == 0U);
+            } else if (x >= 13U && x < 21U) {
+                expected = static_cast<std::uint8_t>((zero[y - 1U] >> (7U - (x - 13U))) & 0x01U);
+            } else if (x >= 46U && x < 54U) {
+                expected = static_cast<std::uint8_t>((zero[y - 1U] >> (7U - (x - 46U))) & 0x01U);
+            }
+            CHECK(machine.display()[y * chip8::Chip8::display_width + x] == expected);
+        }
+    }
 }
 
 TEST_CASE("BytePong CPU opponent moves without second-player input") {

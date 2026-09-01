@@ -3,6 +3,15 @@
 All notable changes follow a simplified Keep a Changelog structure. The project uses
 semantic versioning for documented releases.
 
+## [1.3.1] - 2026-09-01
+
+### Changed
+
+- Removed the BytePong `PLAYER` and `CPU` sprites to reclaim limited 64×32 playfield space.
+- Moved each score to the top center of its respective field half.
+- Added pixel-exact regression coverage for the compact HUD and replaced the gameplay
+  screenshot with a genuine capture from the updated ROM.
+
 ## [1.3.0] - 2026-09-01
 
 ### Changed

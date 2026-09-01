@@ -69,10 +69,12 @@ unsigned CHIP-8 register arithmetic and moves every other 30 Hz gameplay tick, m
 responsive but beatable. This preserves the emulator/game boundary and keeps AI behavior
 deterministic in headless tests.
 
-The polished court is likewise ROM-owned: a dashed divider spans all 32 rows, scores are
-centered within their respective halves, and five fixed-width sprite slices spell `PLAYER`
-and `CPU`. The framebuffer test checks that layout pixel-for-pixel before timer-driven play,
-so presentation changes receive the same deterministic scrutiny as opcode behavior.
+The polished court is likewise ROM-owned: a dashed divider spans all 32 rows and score
+glyphs sit at the top center of their respective halves. An earlier labeled HUD proved too
+expensive on a 64×32 display, so the labels were removed and ownership remains in the
+controls. A framebuffer test verifies the intended score and divider pixels—and the absence
+of stray HUD pixels—before timer-driven play, giving presentation changes the same
+deterministic scrutiny as opcode behavior.
 
 ### Packaging without splitting the product
 
