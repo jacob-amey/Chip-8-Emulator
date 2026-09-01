@@ -40,6 +40,20 @@ overshadow the emulator. The middle ground is a typed builder with instructions,
 fixups, and data blocks. BytePong remains readable C++, generation is deterministic, and CI
 byte-compares the build artifact with the committed ROM.
 
+### Debug output that explains real interpreter behavior
+
+A hex-only trace is difficult to use in a code review or debugging session, especially when
+the same opcode changes meaning across interpreter profiles. I added a pure, profile-aware
+instruction description API and reused it for both static ROM listings and live execution
+traces. `--disassemble` validates a ROM through the production loader, prints addresses,
+bytes, and mnemonics, then exits before SDL initialization.
+
+Static CHIP-8 disassembly cannot reliably separate code from embedded sprite data, so the
+tool deliberately performs a transparent linear sweep and preserves unknown words and odd
+trailing bytes as directives. The presentation decoder is kept honest by an exhaustive
+test: all 65,536 possible opcode values are compared with a real one-step execution to prove
+that both paths agree about which encodings are supported.
+
 ### Fixing frame strobe inside a single-buffered virtual machine
 
 The first BytePong loop used `00E0` before redrawing every object. Because a CHIP-8
@@ -113,7 +127,8 @@ fixed-seed mutation driver that calls the same entry point rather than by weaken
 
 - Add Super-CHIP/XO-CHIP as separate machine modes with dedicated conformance ROMs.
 - Add save states with a versioned, endian-independent serialization format.
-- Add a debugger UI for breakpoints, disassembly, memory, and register inspection.
+- Extend the current disassembler and mnemonic trace with interactive breakpoints, memory,
+  and register inspection.
 - Run external public CHIP-8 conformance ROMs while preserving their licenses separately.
 - Persist and minimize interesting fuzz corpus inputs as the decoder evolves.
 - Package signed macOS and Linux artifacts after establishing a release pipeline.

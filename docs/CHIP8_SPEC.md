@@ -58,6 +58,19 @@ frequency does not change the 60 Hz timer rate.
 Unsupported encodings throw `ExecutionError` with the opcode and address. `DXY0` draws zero
 rows as standard CHIP-8; it is not interpreted as the Super-CHIP 16×16 form.
 
+## Diagnostic representation
+
+`--disassemble` reads the same validated ROM bytes used for execution and emits one
+addressed line per big-endian opcode. Mnemonics follow the table above. The selected profile
+is reflected directly in ambiguous instructions—for example, `SHR V1` versus `SHR V1, V2`,
+`JP V2, 0x234` versus `JP V0, 0x234`, and `DRW ... ; clip` versus `DRW ... ; wrap`.
+Unsupported encodings appear as `.word`; an unpaired final byte appears as `.byte`.
+
+This output is a linear representation, not a claim that every pair of bytes is executable.
+Standard CHIP-8 files have no header or code/data map, and games commonly store sprite bytes
+beside instructions. Runtime `--trace` uses the same profile-aware mnemonic descriptions but
+only for instructions the machine actually reaches.
+
 ## Quirk decisions
 
 | Decision | COSMAC VIP (`vip`) | CHIP-48 (`chip48`) |

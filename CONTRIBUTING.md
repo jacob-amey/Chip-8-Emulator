@@ -48,6 +48,8 @@ the defect; do not merely suppress the crashing input.
 Standard CHIP-8 is complete. Extensions must be introduced as an explicit machine mode,
 documented in `docs/CHIP8_SPEC.md`, and tested for valid behavior, invalid encodings,
 boundaries, and interaction with existing profiles. Do not silently change a named profile.
+Update `describe_instruction` with execution changes; the exhaustive disassembler test must
+continue to agree with the machine for all 65,536 opcode encodings.
 
 ## BytePong changes
 

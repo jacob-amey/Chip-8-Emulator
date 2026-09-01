@@ -13,7 +13,7 @@ large dependency while still returning standard process status to CTest.
 
 ## Coverage focus
 
-The 47 core/CLI cases cover:
+The 51 core/CLI cases cover:
 
 - Reset state, font placement, ROM replacement, and file/in-memory boundaries
 - Every standard opcode family and invalid low-nibble forms
@@ -31,11 +31,16 @@ The 47 core/CLI cases cover:
   autonomous CPU movement, keypad response, reset, loading, and sustained execution
 - CLI defaults, all options, invalid values, and help content
 - Release-version output without starting SDL
+- Canonical disassembly for every opcode family, profile-specific mnemonic differences,
+  unsupported words, trailing bytes, address bounds, and formatted output
+- Exhaustive agreement between disassembly support classification and actual one-step
+  execution for all 65,536 possible opcode values
 
 Three SDL platform cases cover runtime command keys, host-to-hex keypad translation, integer
-renderer startup, rendering, and a real BMP capture. Three additional CTest process checks
-run `--help`, run `--version`, and launch BytePong through SDL until a deterministic capture
-and clean exit. On macOS, a fourth process check launches the executable inside
+renderer startup, rendering, and a real BMP capture. Four additional CTest process checks
+run `--help`, run `--version`, inspect BytePong through `--disassemble`, and launch BytePong
+through SDL until a deterministic capture and clean exit. On macOS, a fifth process check
+launches the executable inside
 `ByteChip8.app` and proves its embedded ROM can render and exit independently of the source
 tree.
 
@@ -105,7 +110,7 @@ offers a portable deterministic smoke configuration.
 
 Coverage uses Clang's source-based instrumentation, excludes tests, tools, system headers,
 and downloaded dependencies, and measures the portable production libraries through the
-47-case core/CLI executable. The gate requires at least 90% production line coverage. The
+51-case core/CLI executable. The gate requires at least 90% production line coverage. The
 SDL frontend remains covered by dedicated integration and process tests because UI and audio
 backend error paths are more meaningfully tested at their platform boundary.
 

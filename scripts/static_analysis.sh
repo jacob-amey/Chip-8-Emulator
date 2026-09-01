@@ -24,6 +24,7 @@ common_flags=(--analyze -Xanalyzer -analyzer-output=text -o /dev/null -std=c++20
 sources=(
   "${project_root}/src/core/chip8.cpp"
   "${project_root}/src/core/compatibility.cpp"
+  "${project_root}/src/core/disassembler.cpp"
   "${project_root}/src/core/rom_loader.cpp"
   "${project_root}/src/core/scheduler.cpp"
   "${project_root}/src/bytepong/rom_builder.cpp"

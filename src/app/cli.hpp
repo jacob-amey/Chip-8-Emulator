@@ -23,6 +23,7 @@ struct Options {
     std::uint32_t random_seed{0xC8U};
     bool mute{};
     bool trace{};
+    bool disassemble{};
     bool show_help{};
     bool show_version{};
     std::filesystem::path screenshot_path;

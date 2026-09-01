@@ -3,6 +3,22 @@
 All notable changes follow a simplified Keep a Changelog structure. The project uses
 semantic versioning for documented releases.
 
+## [1.2.0] - 2026-08-31
+
+### Added
+
+- Added profile-aware linear ROM disassembly through `--disassemble`, including stable
+  address/byte columns, explicit unsupported-word and trailing-byte directives, and exit before
+  SDL initialization.
+- Added canonical mnemonics to live instruction traces without adding work to normal execution.
+- Added focused formatting and quirk tests plus exhaustive support-classification agreement
+  with real execution across all 65,536 opcode encodings.
+
+### Changed
+
+- Expanded the architecture, specification, testing, reviewer, contribution, and portfolio
+  documentation with the diagnostic design and its deliberate linear-sweep limitation.
+
 ## [1.1.0] - 2026-08-31
 
 ### Changed

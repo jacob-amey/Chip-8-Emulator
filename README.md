@@ -25,13 +25,14 @@ points to the most representative design, implementation, and test code.
 - Strict ROM validation, stack/memory bounds checks, and actionable errors
 - Crisp integer-scaled 64×32 SDL2 rendering in a restrained retro palette
 - Responsive hexadecimal keypad input, pause, reset, fullscreen, mute, and clean exit
-- Low-overhead optional instruction trace
+- Profile-aware linear ROM disassembly that runs without initializing SDL
+- Low-overhead optional instruction trace with VM state and canonical mnemonics
 - Callback-driven 440 Hz buzzer that follows the sound timer
 - Original, reproducibly generated player-versus-CPU BytePong ROM
 - Persistent XOR sprite updates that keep the court stable instead of flashing between frames
 - Finder-launchable `ByteChip8.app` on macOS, with BytePong embedded in the bundle
-- 50 named core/platform cases, three cross-platform process checks, and a macOS bundle smoke
-  check
+- 54 named core/platform cases, four cross-platform process checks, and a macOS bundle smoke
+  check, including exhaustive classification of all 65,536 opcode encodings
 - A bounded bytecode fuzz target that exercises both compatibility profiles with
   sanitizer instrumentation
 - Debug, Release, ASan/UBSan, fuzz, format, static-analysis, coverage, clean-clone, and
@@ -83,6 +84,17 @@ Run another ROM, choose a profile, and enable tracing:
 ```sh
 ./build/debug/bytechip8 --rom path/to/program.ch8 --profile vip --hz 700 --trace
 ```
+
+Inspect a ROM without opening a window or initializing SDL:
+
+```sh
+./build/debug/bytechip8 --rom path/to/program.ch8 --profile chip48 --disassemble
+```
+
+The listing includes virtual addresses, source bytes, canonical mnemonics, and effective
+profile behavior. Unsupported words and an odd trailing byte are preserved as directives;
+because CHIP-8 files do not identify code separately from sprite data, the command performs
+an honest linear sweep rather than claiming control-flow reachability.
 
 Useful configuration examples:
 
@@ -141,7 +153,7 @@ and runtime commands at the boundary.
 
 | Component | Responsibility |
 | --- | --- |
-| `chip8_core` | State, fetch/decode/execute, profiles, ROM file validation, scheduler |
+| `chip8_core` | State, fetch/decode/execute, profile-aware disassembly, ROM validation, scheduler |
 | `chip8_cli` | Validated command-line options and help text |
 | `chip8_sdl` | Window, integer renderer, input mapping, buzzer, timing sleep, capture |
 | `chip8_bytepong` | Focused label fixups and typed BytePong program source |
@@ -242,11 +254,12 @@ scripts/                Idempotent quality and reproduction automation
 ## Skills demonstrated
 
 This repository demonstrates instruction decoding, bit-level arithmetic, explicit state
-invariants, quirk-driven compatibility, deterministic testing, RAII around C APIs,
-real-time scheduling, reproducible binary generation, dependency pinning, sanitizers,
-coverage-guided fuzzing, static analysis, cross-platform CI design, documentation, and
-reviewable Git history. BytePong additionally demonstrates compact game AI and flicker-free
-incremental rendering within the constraints of a one-bit virtual framebuffer.
+invariants, quirk-driven compatibility, deterministic testing, diagnostic tooling, RAII
+around C APIs, real-time scheduling, reproducible binary generation, dependency pinning,
+sanitizers, coverage-guided fuzzing, static analysis, cross-platform CI design,
+documentation, and reviewable Git history. BytePong additionally demonstrates compact game
+AI and flicker-free incremental rendering within the constraints of a one-bit virtual
+framebuffer.
 
 ByteChip8 is available under the [MIT License](LICENSE). Dependency licenses and
 specification references are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -77,6 +77,8 @@ Options parse_options(const int argc, const char* const argv[]) {
             options.mute = true;
         } else if (argument == "--trace") {
             options.trace = true;
+        } else if (argument == "--disassemble") {
+            options.disassemble = true;
         } else if (argument == "--screenshot") {
             options.screenshot_path = require_value(argc, argv, index, argument);
         } else if (argument == "--screenshot-after") {
@@ -119,7 +121,8 @@ Options:
   --hz RATE                 CPU instruction rate, 60..5000 (default: 700)
   --seed N                  Decimal PRNG seed (default: 200)
   --mute                    Start with buzzer audio muted
-  --trace                   Print one compact line before every instruction
+  --trace                   Print state and mnemonic before every instruction
+  --disassemble             Print a profile-aware ROM listing and exit without SDL
   --screenshot PATH         Save an actual SDL renderer capture as BMP
   --screenshot-after N      Capture after N executed cycles (default: 8000)
   --exit-after-screenshot   Exit immediately after a requested capture

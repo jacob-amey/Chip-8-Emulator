@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(ByteChip8 VERSION 1.1.0 LANGUAGES CXX)
+project(ByteChip8 VERSION 1.2.0 LANGUAGES CXX)
 
 include(CTest)
 include(FetchContent)
@@ -34,6 +34,7 @@ include(ProjectOptions)
 add_library(chip8_core
     src/core/chip8.cpp
     src/core/compatibility.cpp
+    src/core/disassembler.cpp
     src/core/rom_loader.cpp
     src/core/scheduler.cpp)
 add_library(ByteChip8::core ALIAS chip8_core)
@@ -176,6 +177,7 @@ if(BUILD_TESTING)
         tests/quirk_tests.cpp
         tests/scheduler_tests.cpp
         tests/cli_tests.cpp
+        tests/disassembler_tests.cpp
         tests/bytepong_tests.cpp)
     add_dependencies(chip8_tests bytepong_rom)
     target_include_directories(chip8_tests PRIVATE tests)
@@ -199,6 +201,9 @@ if(BUILD_TESTING)
 
         add_test(NAME chip8.app_help COMMAND bytechip8 --help)
         add_test(NAME chip8.app_version COMMAND bytechip8 --version)
+        add_test(NAME chip8.app_disassemble COMMAND bytechip8 --disassemble)
+        set_tests_properties(
+            chip8.app_disassemble PROPERTIES PASS_REGULAR_EXPRESSION "0200  00 E0  CLS")
         add_test(
             NAME chip8.bytepong_sdl_smoke
             COMMAND bytechip8 --mute --hz 5000 --scale 2

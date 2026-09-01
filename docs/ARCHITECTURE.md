@@ -11,6 +11,7 @@ second emulator implementation.
 flowchart LR
     CLI[CLI parser] --> APP[Application loop]
     FILE[ROM loader] --> APP
+    APP -->|inspect mode| DISASM[Pure disassembler]
     APP --> CORE[CHIP-8 core]
     APP --> SCHED[Scheduler]
     APP --> SDL[SDL platform]
@@ -19,6 +20,7 @@ flowchart LR
     SDL -->|key state| CORE
     CORE -->|64x32 pixels| SDL
     CORE -->|sound timer| SDL
+    CORE -.->|trace entry| APP
     SOURCE[Typed BytePong source] --> BUILDER[ROM builder]
     BUILDER --> ROM[bytepong.ch8]
     ROM --> BUNDLE[macOS app resources]
@@ -42,6 +44,21 @@ The public API intentionally offers read-only state views. Tests arrange behavio
 ROM instructions—the same path production uses—instead of mutating internals. Random bytes
 are seedable and can be replaced with a callback. Tracing is an optional callback invoked
 before execution and is absent from the hot path when disabled.
+
+### Disassembly and tracing
+
+`describe_instruction` is a pure core operation that translates one opcode into canonical
+CHIP-8 notation. It receives the compatibility profile explicitly, so shift operands,
+offset-jump registers, register-transfer index behavior, and sprite edges describe what this
+emulator will actually do. The application reuses it for both linear ROM listings and live
+trace mnemonics.
+
+`disassemble_rom` preserves source addresses and bytes and handles unsupported words and an
+odd trailing byte without executing them. It deliberately does not infer control flow:
+CHIP-8 ROMs have no metadata separating instructions from embedded sprite data, and runtime
+jumps can be computed from register state. An exhaustive test compares the disassembler's
+support classification with a real one-step execution for every possible 16-bit encoding,
+which guards the small presentational decoder against drift from the execution decoder.
 
 ### ROM loading
 
@@ -99,6 +116,11 @@ thread never shares VM state with the callback.
 
 Reset reloads the retained ROM bytes and clears scheduler credit. Pause also clears credit,
 so resume cannot replay time spent paused.
+
+When `--disassemble` is selected, the composition root loads and validates the ROM, prints
+the pure-core listing, and exits before constructing `SdlPlatform`. This keeps diagnostic
+inspection deterministic and usable in display-less automation while preserving the same
+ROM error behavior as normal execution.
 
 On macOS, CMake builds the same composition root twice: a command-line executable for
 automation and a Finder-launchable app bundle. The bundle adds packaging, not a second

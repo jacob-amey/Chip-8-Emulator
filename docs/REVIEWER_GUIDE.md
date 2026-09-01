@@ -7,15 +7,18 @@ The full build takes a few minutes; the source tour below takes about two.
 
 1. Start with `include/chip8/chip8.hpp` and `src/core/chip8.cpp` for the machine boundary,
    guarded state transitions, opcode dispatch, and quirk-controlled behavior.
-2. Read `src/core/scheduler.cpp` to see CPU work and 60 Hz timer ticks separated without
+2. Open `include/chip8/disassembler.hpp` and `src/core/disassembler.cpp` for a pure diagnostic
+   API whose support classification is checked against execution across every 16-bit value.
+3. Read `src/core/scheduler.cpp` to see CPU work and 60 Hz timer ticks separated without
    putting a clock or sleep inside the emulator.
-3. Compare `src/platform/sdl_platform.cpp` with `src/app/main.cpp`: SDL owns host resources,
+4. Compare `src/platform/sdl_platform.cpp` with `src/app/main.cpp`: SDL owns host resources,
    while the composition root owns the loop and translates elapsed time into core work.
-4. Open `src/bytepong/bytepong_program.cpp` for the editable BytePong program, then
+5. Open `src/bytepong/bytepong_program.cpp` for the editable BytePong program, then
    `src/bytepong/rom_builder.cpp` for its focused label/fixup machinery.
-5. Sample `tests/opcode_tests.cpp`, `tests/quirk_tests.cpp`, and `tests/bytepong_tests.cpp`
+6. Sample `tests/opcode_tests.cpp`, `tests/disassembler_tests.cpp`, and
+   `tests/bytepong_tests.cpp`
    for table stakes, compatibility deltas, and an end-to-end deterministic game test.
-6. Inspect `tests/fuzz/chip8_fuzz.cpp` for the sanitizer-backed boundary around arbitrary
+7. Inspect `tests/fuzz/chip8_fuzz.cpp` for the sanitizer-backed boundary around arbitrary
    bytecode and `tests/fuzz/fuzz_standalone_main.cpp` for its deterministic local fallback.
 
 The component relationships and ownership model are diagrammed in
@@ -28,6 +31,7 @@ After following the README build instructions:
 
 ```sh
 ./build/debug/bytechip8 --version
+./build/debug/bytechip8 --disassemble | head -20
 ctest --test-dir build/debug --output-on-failure
 scripts/reproduce_bytepong.sh
 scripts/coverage.sh
@@ -47,6 +51,8 @@ ROM, and package from a local clone without relying on untracked files.
   keeping opcode and scheduling tests independent of real sleeps.
 - **Small platform surface:** SDL never enters the public core API, so most behavior runs
   headlessly and remains portable.
+- **Inspectable execution:** the same profile-aware mnemonic formatter drives static listings
+  and stateful traces, while exhaustive classification testing guards decoder consistency.
 - **Fuzz invalid programs safely:** expected decode failures remain typed outcomes while
   sanitizer findings and unexpected exceptions are still hard failures.
 - **Original executable artifact:** BytePong is readable typed source, a byte-reproducible
@@ -60,7 +66,8 @@ ROM, and package from a local clone without relying on untracked files.
 
 ## Suggested interview demo
 
-Launch BytePong, move the player paddle, and point out the autonomous CPU paddle and stable
-court. Pause, mute, toggle fullscreen, and reset. Then show the stable-frame test, one quirk
-test, and the ROM reproduction check. This connects visible behavior to the core design and
-verification story in under five minutes.
+Start with a 20-line BytePong disassembly, then launch the game, move the player paddle, and
+point out the autonomous CPU paddle and stable court. Pause, mute, toggle fullscreen, and
+reset. Finish with the exhaustive decoder test, one quirk test, and the ROM reproduction
+check. This connects diagnostic tooling, visible behavior, core design, and verification in
+under five minutes.

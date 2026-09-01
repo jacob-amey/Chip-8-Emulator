@@ -17,16 +17,26 @@ TEST_CASE("CLI defaults select BytePong-friendly CHIP-48 behavior") {
 }
 
 TEST_CASE("CLI parses every user-facing emulator configuration") {
-    const char* argv[] = {"bytechip8", "--rom",
-                          "game.ch8",  "--profile",
-                          "vip",       "--scale",
-                          "8",         "--hz",
-                          "900.5",     "--seed",
-                          "42",        "--mute",
-                          "--trace",   "--screenshot",
-                          "shot.bmp",  "--screenshot-after",
-                          "1234",      "--exit-after-screenshot"};
-    const auto options = chip8::app::parse_options(18, argv);
+    const char* argv[] = {"bytechip8",
+                          "--rom",
+                          "game.ch8",
+                          "--profile",
+                          "vip",
+                          "--scale",
+                          "8",
+                          "--hz",
+                          "900.5",
+                          "--seed",
+                          "42",
+                          "--mute",
+                          "--trace",
+                          "--disassemble",
+                          "--screenshot",
+                          "shot.bmp",
+                          "--screenshot-after",
+                          "1234",
+                          "--exit-after-screenshot"};
+    const auto options = chip8::app::parse_options(19, argv);
     CHECK(options.rom_path == "game.ch8");
     CHECK(options.profile == chip8::ProfileName::cosmac_vip);
     CHECK(options.display_scale == 8);
@@ -34,6 +44,7 @@ TEST_CASE("CLI parses every user-facing emulator configuration") {
     CHECK(options.random_seed == 42U);
     CHECK(options.mute);
     CHECK(options.trace);
+    CHECK(options.disassemble);
     CHECK(options.screenshot_path == "shot.bmp");
     CHECK(options.screenshot_after_cycles == 1234U);
     CHECK(options.exit_after_screenshot);
@@ -55,6 +66,7 @@ TEST_CASE("CLI rejects unknown missing and out-of-range values") {
 TEST_CASE("help text describes required options controls and BytePong mapping") {
     const auto help = chip8::app::help_text();
     CHECK(help.find("--profile") != std::string::npos);
+    CHECK(help.find("--disassemble") != std::string::npos);
     CHECK(help.find("F11 fullscreen") != std::string::npos);
     CHECK(help.find("BytePong") != std::string::npos);
     CHECK(help.find("CPU controls the right paddle") != std::string::npos);
