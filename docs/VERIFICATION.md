@@ -1,8 +1,8 @@
 # Verification record
 
-- Date: 2026-09-01 (America/New_York)
+- Date: 2026-09-08 (America/New_York)
 - Source of truth: local macOS run
-- Repository version under test: ByteChip8 1.3.1 compact-HUD candidate, followed by
+- Repository version under test: ByteChip8 1.4.0 GitHub-readiness candidate, followed by
   post-commit checks
 
 ## Environment
@@ -44,6 +44,9 @@ skipped. The gate also rebuilt and exercised the fuzz target.
 | Core execution coverage | `chip8.cpp`: 96.59% lines, 96.75% branches |
 | clang-format 21.1.8 | Passed with `--dry-run --Werror` |
 | Apple Clang static analyzer | Passed across all production and tool `.cpp` files |
+| Public repository invariants | Passed; version/changelog, required metadata, and immutable Action pins checked |
+| GitHub workflow syntax | Passed with actionlint 1.7.9 and Ruby YAML parsing |
+| Focused security diff review | 21/21 changed files reviewed; no reportable findings |
 | Bounded fuzz gate | 20,000 deterministic inputs passed under ASan + UBSan |
 | BytePong reproduction | Passed in Debug, Release, sanitizer, and coverage builds |
 | `git diff --check` | Passed |
@@ -55,6 +58,18 @@ input under the CHIP-48 and COSMAC VIP profiles.
 The full production coverage summary also reported 93.89% regions, 95.77% functions, and
 90.26% branches. Tests, development tools, system headers, and downloaded dependencies are
 excluded from that measurement.
+
+The release-candidate workflow commands were also exercised locally: a strict Release build,
+7/7 CTest entries, BytePong byte comparison, CPack archive generation, and SHA-256 checksum
+generation passed. The package contained the CLI, macOS app, ROM, license, changelog,
+contribution guide, security policy, GitHub guide, and the complete documentation tree.
+
+The release automation received a focused diff security review covering token permissions,
+pull-request reachability, tag and shell input, action immutability, artifact provenance, and
+publish behavior. No reportable finding survived review. The package jobs are read-only; the
+tag-only publish job has the sole `contents: write` permission, does not check out or execute
+artifact code, and consumes packages from the same workflow run. Repository tag protection
+remains an owner-configured control documented in `GITHUB.md`.
 
 `clang-tidy` was not installed, and no global package installation was performed. The Apple
 Clang analyzer was used as the available static-analysis equivalent, including both fuzz
@@ -101,8 +116,7 @@ A dedicated pre-play framebuffer test withholds timer ticks, then compares both 
 glyphs and every divider row against the intended pixel data. It scans every pixel in the
 five-row HUD band outside those glyphs to prove the removed labels cannot consume playfield
 space, and accounts for the serve ball temporarily occupying the dashed row-15 gap. This
-makes the layout
-independently verifiable rather than relying only on a screenshot.
+makes the layout independently verifiable rather than relying only on a screenshot.
 
 ## Native app, install, and package evidence
 
@@ -112,14 +126,15 @@ tracked ROM byte for byte, and installation into an isolated prefix preserved th
 CLI, shared-data ROM, license, notices, README, and documentation.
 
 The Release CLI found the installed shared-data ROM, ran through SDL's dummy drivers,
-captured a frame, and exited cleanly. CPack generated `ByteChip8-1.3.1-Darwin.zip`; packages
+captured a frame, and exited cleanly. CPack generated `ByteChip8-1.4.0-Darwin.zip`; packages
 remain ignored build artifacts rather than committed binaries. The bundle is intentionally
 unsigned and not notarized and uses the documented SDL2 shared runtime.
 
-The 1.3.1 package was inspected after the compact-HUD change. Its `Info.plist` passed
-`plutil -lint`, reported short version 1.3.1, and its embedded BytePong ROM matched the
+The 1.4.0 package was inspected after the GitHub-readiness change. Its `Info.plist` passed
+`plutil -lint`, reported short version 1.4.0, and its embedded BytePong ROM matched the
 tracked artifact byte for byte. The archive contains the CLI, native app, ROM, license,
-third-party notices, README, complete documentation set, and all eight ADRs.
+changelog, contribution guide, security policy, third-party notices, README, complete
+documentation set, and all eight ADRs.
 
 ## Visible desktop QA
 
@@ -147,11 +162,12 @@ repository locally without hardlinks, performs a fresh strict Release build and 
 run, compares the generated ROM, and creates the ZIP package. Its post-commit result is also
 reported in the final handoff.
 
-Post-commit outcome at `e48158f`: passed. The clone built both frontends from tracked files,
-all 7 CTest entries passed, the 482-byte BytePong ROM matched byte for byte, and CPack
-generated `ByteChip8-1.3.1-Darwin.zip`.
-
 Before commit, the source tree was scanned for secrets, private keys, machine-specific build
 paths, unfinished-work markers, debug output, crash artifacts, and non-allowlisted binaries.
 Build, package, local-tool, and temporary directories are covered by `.gitignore`. The only
 intentional binary source artifacts are the 482-byte original ROM and genuine gameplay PNG.
+
+The GitHub Actions definitions were syntax-checked locally, but no remote was created and no
+hosted Linux, Windows, Dependabot, artifact-upload, or release-publish job was run. Those jobs
+are configured, not claimed as passing; `docs/GITHUB.md` requires inspecting the first hosted
+run before using a CI badge or linking the repository from a résumé.

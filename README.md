@@ -40,7 +40,9 @@ points to the most representative design, implementation, and test code.
 - Debug, Release, ASan/UBSan, fuzz, format, static-analysis, coverage, clean-clone, and
   ROM-reproduction automation across Linux, macOS, and a core-only Windows job
 
-## Quick start on macOS
+## Build and run
+
+### macOS
 
 Prerequisites:
 
@@ -57,21 +59,36 @@ Homebrew provides the required build tools without modifying this repository:
 brew install cmake sdl2
 ```
 
-Configure and build with strict first-party warnings:
+Configure and build with the checked-in strict-warning preset:
 
 ```sh
-cmake -S . -B build/debug \
-  -DCMAKE_BUILD_TYPE=Debug \
-  -DCHIP8_WARNINGS_AS_ERRORS=ON \
-  -DCMAKE_PREFIX_PATH="$(brew --prefix sdl2)"
-cmake --build build/debug --parallel
-ctest --test-dir build/debug --output-on-failure
+cmake --preset debug -DCMAKE_PREFIX_PATH="$(brew --prefix sdl2)"
+cmake --build --preset debug --parallel
+ctest --preset debug
+./build/debug/bytechip8
 ```
 
 SDL 2.32.10 is pinned because it is the mature SDL2 maintenance line used for this
-project's local verification. If that exact package is not discoverable, CMake downloads
+project’s local verification. If that exact package is not discoverable, CMake downloads
 the official source archive and verifies its SHA-256 digest before building it under the
 ignored build directory. Use `-DCHIP8_FETCH_SDL=OFF` to require a system package.
+
+### Ubuntu Linux
+
+Install a compiler, CMake, and SDL2 development headers, then use the same presets:
+
+```sh
+sudo apt-get update
+sudo apt-get install -y build-essential cmake libsdl2-dev
+cmake --preset debug
+cmake --build --preset debug --parallel
+ctest --preset debug
+./build/debug/bytechip8
+```
+
+If the distribution does not provide SDL2 2.32.10 exactly, CMake uses the same pinned,
+digest-verified source fallback described above. A display server is required for interactive
+use; the automated SDL tests use dummy video and audio drivers.
 
 ## Run
 
@@ -215,9 +232,13 @@ cmake --build build/release --target package
 ```
 
 The binary package contains the CLI executable, macOS app bundle when built on Apple,
-BytePong ROM, README, license, notices, and documentation. The local bundle embeds BytePong
-but is intentionally unsigned and not notarized, and it expects an SDL2 2.32.10-compatible
-shared runtime on the destination.
+BytePong ROM, README, changelog, contribution and security policies, license, notices, and
+documentation. The local bundle embeds BytePong but is intentionally unsigned and not
+notarized, and it expects an SDL2 2.32.10-compatible shared runtime on the destination.
+
+Version tags also drive a least-privilege GitHub Actions release workflow. It independently
+builds and tests Linux and macOS packages, verifies BytePong, and publishes SHA-256 checksums.
+See the [GitHub publication and release guide](docs/GITHUB.md) before creating a remote or tag.
 
 The script discovers a project-local CMake used during the original verification or a
 normal `cmake` on `PATH`. Set `CMAKE_BIN`, `CLANG_FORMAT`, or `CXX_ANALYZER` to select
@@ -231,13 +252,13 @@ include/chip8/          Public core and ROM-builder interfaces
 src/core/               CHIP-8 machine, profiles, loader, scheduler
 src/app/                CLI and application composition root
 src/platform/           SDL2 boundary
-src/bytepong/           Typed BytePong source and label fixups
+src/bytepong/           Typed BytePong source and address fixups
 tools/                  BytePong ROM generator executable
 roms/bytepong.ch8       Reproducible bundled ROM
 tests/                  Headless, SDL integration, and bytecode fuzz tests
 docs/                   Design, spec, testing, verification, portfolio notes, ADRs
 scripts/                Idempotent quality and reproduction automation
-.github/workflows/      Linux/macOS application CI and Windows core CI
+.github/                CI/release workflows, maintenance policy, and contribution templates
 ```
 
 ## Limitations
@@ -260,9 +281,12 @@ This repository demonstrates instruction decoding, bit-level arithmetic, explici
 invariants, quirk-driven compatibility, deterministic testing, diagnostic tooling, RAII
 around C APIs, real-time scheduling, reproducible binary generation, dependency pinning,
 sanitizers, coverage-guided fuzzing, static analysis, cross-platform CI design,
+immutable automation dependencies, reproducible release packaging, artifact checksums,
 documentation, and reviewable Git history. BytePong additionally demonstrates compact game
 AI and flicker-free incremental rendering within the constraints of a one-bit virtual
 framebuffer.
 
-ByteChip8 is available under the [MIT License](LICENSE). Dependency licenses and
-specification references are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+ByteChip8 is available under the [MIT License](LICENSE). See the
+[contribution guide](CONTRIBUTING.md), [security policy](SECURITY.md), and
+[GitHub publication guide](docs/GITHUB.md). Dependency licenses and specification references
+are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

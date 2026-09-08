@@ -20,6 +20,9 @@ The full build takes a few minutes; the source tour below takes about two.
    for table stakes, compatibility deltas, and an end-to-end deterministic game test.
 7. Inspect `tests/fuzz/chip8_fuzz.cpp` for the sanitizer-backed boundary around arbitrary
    bytecode and `tests/fuzz/fuzz_standalone_main.cpp` for its deterministic local fallback.
+8. Review `.github/workflows/ci.yml`, `.github/workflows/release.yml`, and
+   `scripts/check_repository.sh` for cross-platform verification, least-privilege packaging,
+   and immutable automation dependencies.
 
 The component relationships and ownership model are diagrammed in
 [`ARCHITECTURE.md`](ARCHITECTURE.md), while [`CHIP8_SPEC.md`](CHIP8_SPEC.md) is the precise
@@ -63,6 +66,8 @@ ROM, and package from a local clone without relying on untracked files.
   shortcuts.
 - **Honest release evidence:** `VERIFICATION.md` records exact local results and limitations;
   it does not turn a configured CI workflow into a claimed hosted run.
+- **Public-repository discipline:** commit-pinned actions, grouped dependency updates,
+  structured contribution paths, and checksum-producing releases make maintenance visible.
 
 ## Suggested interview demo
 

@@ -84,6 +84,15 @@ The bundle embeds the generated ROM in `Contents/Resources`; the CLI remains ava
 tests, explicit ROMs, traces, and screenshots. This improves the demo without creating a
 second application implementation.
 
+### Release engineering as tested code
+
+Public-repository automation is part of the product boundary rather than an unreviewed UI
+setting. Pull-request jobs use read-only permissions, immutable action commits, concurrency
+cancellation, and timeouts. A separate tag workflow rebuilds, tests, reproduces the ROM,
+packages Linux and macOS artifacts, and generates checksums before its narrowly scoped publish
+job can create a release. A local invariant script checks the version/changelog relationship,
+required community files, and action pins during the normal verification gate.
+
 ### Quality claims backed by gates
 
 Test count alone can hide unexercised branches. LLVM source-based coverage measures only
@@ -138,4 +147,5 @@ fixed-seed mutation driver that calls the same entry point rather than by weaken
   and register inspection.
 - Run external public CHIP-8 conformance ROMs while preserving their licenses separately.
 - Persist and minimize interesting fuzz corpus inputs as the decoder evolves.
-- Package signed macOS and Linux artifacts after establishing a release pipeline.
+- Sign and notarize macOS artifacts once a credentialed distribution identity is available.
+- Bundle platform SDL runtimes if releases need to behave like dependency-free installers.

@@ -1,0 +1,112 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Package ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: linux
+          - os: macos-14
+            platform: macos
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      # Immutable action pins make the release supply chain reviewable.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install Linux SDL development files
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libsdl2-dev
+      - name: Install macOS SDL development files
+        if: runner.os == 'macOS'
+        run: brew install sdl2
+      - name: Validate release identity
+        id: release
+        shell: bash
+        run: |
+          version="$(sed -nE 's/^project\(ByteChip8 VERSION ([0-9]+\.[0-9]+\.[0-9]+) LANGUAGES CXX\)$/\1/p' CMakeLists.txt)"
+          if [[ -z "${version}" ]]; then
+            echo "error: could not read the project version from CMakeLists.txt" >&2
+            exit 1
+          fi
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" != "v${version}" ]]; then
+            echo "error: tag ${GITHUB_REF_NAME} does not match project version ${version}" >&2
+            exit 1
+          fi
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+      - name: Configure
+        run: >-
+          cmake -S . -B build/release
+          -DCMAKE_BUILD_TYPE=Release
+          -DCHIP8_WARNINGS_AS_ERRORS=ON
+      - name: Build
+        run: cmake --build build/release --parallel
+      - name: Test
+        run: ctest --test-dir build/release --output-on-failure
+      - name: Verify BytePong reproduction
+        run: cmake -E compare_files build/release/generated/bytepong.ch8 roms/bytepong.ch8
+      - name: Package and checksum
+        shell: bash
+        run: |
+          cmake --build build/release --target package
+          package="$(find build/release -maxdepth 1 -type f -name 'ByteChip8-*.zip' -print -quit)"
+          if [[ -z "${package}" ]]; then
+            echo "error: CPack did not produce a ZIP archive" >&2
+            exit 1
+          fi
+          cmake -E make_directory dist
+          cmake -E copy "${package}" dist/
+          package_name="$(basename "${package}")"
+          cd dist
+          cmake -E sha256sum "${package_name}" > "${package_name}.sha256"
+      - name: Upload verified package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ByteChip8-${{ steps.release.outputs.version }}-${{ matrix.platform }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish GitHub release
+    if: github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified packages
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: ByteChip8-*
+          path: dist
+          merge-multiple: true
+      - name: Create or update the tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" dist/* --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" dist/* \
+              --verify-tag \
+              --generate-notes \
+              --title "ByteChip8 ${GITHUB_REF_NAME}"
+          fi

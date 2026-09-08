@@ -127,6 +127,17 @@ automation and a Finder-launchable app bundle. The bundle adds packaging, not a 
 frontend implementation. Default-ROM discovery checks `Contents/Resources` first, then the
 conventional installed share directory, then the generated development path.
 
+## Delivery boundary
+
+Pull-request CI builds Debug and Release application targets on Linux and macOS, tests the
+portable core with MSVC, and runs the sanitizer, coverage, formatting, and fuzz gates on
+Linux. External actions are commit-pinned and updated by grouped Dependabot pull requests.
+
+The release workflow is deliberately separate from ordinary CI. Manual runs produce temporary
+Linux/macOS artifacts; a semantic-version tag matching the CMake project version can publish
+the same tested CPack archives and their SHA-256 checksums. Only that tag job receives
+`contents: write`, keeping builds and pull requests read-only.
+
 ## BytePong ownership and reproducibility
 
 `bytepong_program.cpp` is the editable game source. Its helpers encode named CHIP-8

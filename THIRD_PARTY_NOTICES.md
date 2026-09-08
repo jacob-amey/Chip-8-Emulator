@@ -39,7 +39,9 @@ These tools are not linked into or redistributed with ByteChip8:
 - LLVM libFuzzer, licensed under Apache-2.0 with LLVM Exceptions, is used by the Linux CI
   fuzz build but is not shipped with ByteChip8. A first-party deterministic driver exercises
   the same target when the compiler runtime is unavailable locally.
-- GitHub Actions uses `actions/checkout@v4`, distributed under the MIT License.
+- GitHub Actions uses `actions/checkout` 4.4.0, `actions/upload-artifact` 4.6.2, and
+  `actions/download-artifact` 4.3.0, each pinned to an immutable commit and distributed under
+  the MIT License. Dependabot proposes updates to these workflow-only dependencies.
 - Apple Clang 21.0.0 supplied compilation and path-sensitive static analysis locally.
 
 ## CHIP-8 references

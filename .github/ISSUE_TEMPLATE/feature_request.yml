@@ -1,0 +1,45 @@
+name: Feature request
+description: Propose a focused emulator, tooling, or documentation improvement.
+title: "feat: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: Describe the user or engineering problem before proposing a solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Explain the behavior, interface, or workflow you would add.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Note smaller approaches or existing behavior that may solve the problem.
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Primary area
+      options:
+        - Emulation core or compatibility
+        - SDL platform layer
+        - BytePong
+        - Diagnostics or developer tooling
+        - Build, CI, or packaging
+        - Documentation
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Scope checks
+      options:
+        - label: I reviewed the documented CHIP-8 and project limitations.
+          required: true
+        - label: I searched existing issues for a similar proposal.
+          required: true

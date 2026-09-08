@@ -3,6 +3,21 @@
 All notable changes follow a simplified Keep a Changelog structure. The project uses
 semantic versioning for documented releases.
 
+## [1.4.0] - 2026-09-08
+
+### Added
+
+- Added reproducible Linux/macOS GitHub release packaging with ROM verification, SHA-256
+  checksums, manually downloadable artifacts, and tag-driven GitHub Releases.
+- Added structured bug and feature issue forms, a pull-request template, a security policy,
+  grouped Dependabot updates, and a public-repository invariant check.
+- Added Linux quick-start and GitHub publication, repository-settings, and release guidance.
+
+### Changed
+
+- Pinned every GitHub Action to an immutable commit and added CI concurrency and job timeouts.
+- Included the changelog, contribution guide, and security policy in install packages.
+
 ## [1.3.1] - 2026-09-01
 
 ### Changed

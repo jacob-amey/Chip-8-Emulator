@@ -76,6 +76,7 @@ Formatting, analyzer, and ROM reproduction:
 
 ```sh
 scripts/check_format.sh --check
+scripts/check_repository.sh
 scripts/static_analysis.sh
 scripts/reproduce_bytepong.sh
 ```
@@ -118,7 +119,8 @@ backend error paths are more meaningfully tested at their platform boundary.
 `scripts/verify.sh` performs fresh Debug, Release, and sanitizer builds, runs every CTest
 entry (seven locally on macOS), invokes formatting and the locally available Clang static
 analyzer, compares each generated ROM, enforces the coverage floor, and runs
-`git diff --check`. It also runs 20,000 fuzz inputs by default. Set
+`git diff --check`. It also verifies required public repository files, release-version
+metadata, and immutable GitHub Action pins, then runs 20,000 fuzz inputs by default. Set
 `CHIP8_SKIP_SANITIZERS=1`, `CHIP8_SKIP_COVERAGE=1`, or `CHIP8_SKIP_FUZZING=1` only when
 documenting a genuinely unavailable tool on a development machine; the final local release
 gate does not skip them.

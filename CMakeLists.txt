@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(ByteChip8 VERSION 1.3.1 LANGUAGES CXX)
+project(ByteChip8 VERSION 1.4.0 LANGUAGES CXX)
 
 include(CTest)
 include(FetchContent)
@@ -232,7 +232,8 @@ if(CHIP8_BUILD_APP)
         install(TARGETS bytechip8_app BUNDLE DESTINATION ".")
     endif()
     install(FILES "${BYTEPONG_GENERATED_ROM}" DESTINATION "${CMAKE_INSTALL_DATADIR}/bytechip8")
-    install(FILES README.md LICENSE THIRD_PARTY_NOTICES.md
+    install(FILES README.md CHANGELOG.md CONTRIBUTING.md LICENSE SECURITY.md
+                  THIRD_PARTY_NOTICES.md
             DESTINATION "${CMAKE_INSTALL_DOCDIR}")
     install(DIRECTORY docs/ DESTINATION "${CMAKE_INSTALL_DOCDIR}/docs")
 endif()

@@ -1,0 +1,51 @@
+name: Bug report
+description: Report a reproducible emulator, platform, or BytePong defect.
+title: "bug: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve ByteChip8. Do not upload third-party ROMs unless their
+        license permits redistribution; a minimal byte sequence or disassembly is preferred.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem
+      description: What happened, and what did you expect instead?
+      placeholder: The emulator... I expected...
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Include the command, compatibility profile, and smallest reliable sequence.
+      placeholder: |
+        1. Build with...
+        2. Run...
+        3. Observe...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include ByteChip8 version, OS, compiler, CMake, and SDL2 versions when known.
+      placeholder: ByteChip8 output from --version, OS ..., compiler ..., CMake ..., SDL2 ...
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Diagnostic evidence
+      description: Add a short trace, disassembly excerpt, screenshot, or sanitizer output.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-submission checks
+      options:
+        - label: I searched existing issues for this behavior.
+          required: true
+        - label: I removed secrets, personal data, and non-redistributable ROM content.
+          required: true

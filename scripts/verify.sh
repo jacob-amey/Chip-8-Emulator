@@ -39,6 +39,7 @@ verify_configuration() {
 }
 
 "${project_root}/scripts/check_format.sh" --check
+"${project_root}/scripts/check_repository.sh"
 "${project_root}/scripts/static_analysis.sh"
 verify_configuration debug Debug
 verify_configuration release Release

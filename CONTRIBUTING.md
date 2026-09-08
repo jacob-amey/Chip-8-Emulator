@@ -18,6 +18,9 @@ products under `build/` or another ignored `build*` directory.
 
 Do not weaken diagnostics or tests to make a change pass. New public interfaces require
 Doxygen documentation, and non-obvious compatibility or timing decisions require rationale.
+Use the structured issue forms for defects and proposals, and complete the pull-request
+template with exact verification evidence. Report security-sensitive behavior through the
+private process in `SECURITY.md`, not a public reproduction.
 
 ## Code style
 
