@@ -106,8 +106,7 @@ for every encoding. `disassembler.cpp` measured 98.83% line and 99.06% branch co
 - Screenshot SHA-256: `7bc741c0660261c4373759490b7497cf9f38bf44be8a879528fe07a9314f70c6`
 
 The committed screenshot was captured from the actual Release SDL renderer after 8,000
-instructions of the generated ROM. It visibly records a dashed divider spanning all 32 rows,
-top-centered scores at 3–0, an unobstructed playfield, and the CPU paddle tracking the ball.
+instructions of the generated ROM. The committed PNG shows a 1–0 score, a dashed divider and both paddles.
 A second capture reproduced the PNG byte for byte. The smoke tests also observed changing
 frame hashes, a stable court between individual instructions, autonomous CPU movement,
 delay-timer use, sound-timer use, scoring, keypad-driven player movement, and reset behavior.

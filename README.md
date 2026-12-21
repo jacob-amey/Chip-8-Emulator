@@ -1,20 +1,12 @@
 # ByteChip8
 
-ByteChip8 is a modern C++20 CHIP-8 emulator built as a compact systems-programming
-portfolio project. It pairs a deterministic, SDL-free emulation core with a narrow SDL2
-platform layer and ships with **BytePong**, an original player-versus-CPU game generated from
-human-readable typed source.
+ByteChip8 runs CHIP-8 programs in a deterministic C++20 core. SDL2 handles the display, input and audio. The included BytePong game is assembled from [typed source](src/bytepong/bytepong_program.cpp) and runs through the same instruction loop as any other ROM.
 
-![BytePong gameplay captured from the running SDL renderer](docs/assets/bytepong-gameplay.png)
+![BytePong gameplay captured from the SDL renderer](docs/assets/bytepong-gameplay.png)
 
-The screenshot above is an actual 768×384 nearest-neighbor capture from the running
-application. The score, paddles, ball, and center line were produced by the generated
-`bytepong.ch8` ROM through the emulator's normal instruction loop. The top-centered 3–0
-score, full-height divider, and tracked right paddle are deterministic gameplay state from
-the built-in CPU opponent.
+[Two-minute code tour](docs/REVIEWER_GUIDE.md) · [Build and run](#build-and-run) · [CI runs](https://github.com/jacob-amey/Chip-8-Emulator/actions/workflows/ci.yml)
 
-Reviewing the project for an internship? The [two-minute reviewer guide](docs/REVIEWER_GUIDE.md)
-points to the most representative design, implementation, and test code.
+For a display-free check, run `cmake -S . -B build/core -DCHIP8_BUILD_APP=OFF -DCHIP8_WARNINGS_AS_ERRORS=ON`, then `cmake --build build/core` and `ctest --test-dir build/core --output-on-failure`.
 
 ## Features
 
