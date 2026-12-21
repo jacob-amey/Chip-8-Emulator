@@ -175,3 +175,8 @@ The GitHub Actions definitions were syntax-checked locally, but no remote was cr
 hosted Linux, Windows, Dependabot, artifact-upload, or release-publish job was run. Those jobs
 are configured, not claimed as passing; `docs/GITHUB.md` requires inspecting the first hosted
 run before using a CI badge or linking the repository from a résumé.
+
+
+## Strict builds
+
+[PR #2](https://github.com/jacob-amey/Chip-8-Emulator/pull/2) tracks the clean SDL2 build and the Linux compiler check. SDL headers are system includes, while project code still builds with warnings as errors. Explicit returns from the throwing opcode handler make the switch exits visible to GCC. See the PR checks for the tested revision.

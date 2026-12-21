@@ -218,7 +218,7 @@ void Chip8::execute(const std::uint16_t opcode) {
         return;
     case 0x5:
         if (n != 0U) {
-            invalid();
+            return invalid();
         }
         if (registers_[x] == registers_[y]) {
             pc_ = static_cast<std::uint16_t>(pc_ + 2U);
@@ -273,12 +273,12 @@ void Chip8::execute(const std::uint16_t opcode) {
             return;
         }
         default:
-            invalid();
+            return invalid();
         }
     }
     case 0x9:
         if (n != 0U) {
-            invalid();
+            return invalid();
         }
         if (registers_[x] != registers_[y]) {
             pc_ = static_cast<std::uint16_t>(pc_ + 2U);
@@ -318,7 +318,7 @@ void Chip8::execute(const std::uint16_t opcode) {
             }
             return;
         }
-        invalid();
+        return invalid();
     case 0xF:
         switch (kk) {
         case 0x07:
@@ -373,10 +373,10 @@ void Chip8::execute(const std::uint16_t opcode) {
             }
             return;
         default:
-            invalid();
+            return invalid();
         }
     default:
-        invalid();
+        return invalid();
     }
 }
 
