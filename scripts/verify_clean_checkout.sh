@@ -27,15 +27,16 @@ if [[ ! -x "${ctest_bin}" ]]; then
   ctest_bin="$(command -v ctest)"
 fi
 
-prefix_arguments=()
+# Bash 3.2 with nounset rejects an empty array when SDL is fetched.
+configure_arguments=(-DCHIP8_WARNINGS_AS_ERRORS=ON)
 if command -v brew >/dev/null 2>&1 && brew --prefix sdl2 >/dev/null 2>&1; then
-  prefix_arguments+=("-DCMAKE_PREFIX_PATH=$(brew --prefix sdl2)")
+  configure_arguments+=("-DCMAKE_PREFIX_PATH=$(brew --prefix sdl2)")
 fi
 
 "${cmake_bin}" -E remove_directory "${checkout_root}"
 git clone --quiet --no-hardlinks "${project_root}" "${checkout_dir}"
 "${cmake_bin}" -S "${checkout_dir}" -B "${build_dir}" \
-  -DCMAKE_BUILD_TYPE=Release -DCHIP8_WARNINGS_AS_ERRORS=ON "${prefix_arguments[@]}"
+  -DCMAKE_BUILD_TYPE=Release "${configure_arguments[@]}"
 "${cmake_bin}" --build "${build_dir}" --parallel
 "${ctest_bin}" --test-dir "${build_dir}" --output-on-failure
 cmp "${build_dir}/generated/bytepong.ch8" "${checkout_dir}/roms/bytepong.ch8"
