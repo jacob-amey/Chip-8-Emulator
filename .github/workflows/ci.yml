@@ -77,7 +77,7 @@ jobs:
         run: |
           # Headless SDL tests have no desktop bus. Avoid SDL_DBus_Init allocations
           # in this job only. Keep leak detection and the regular SDL builds enabled.
-          cmake -S . -B build/sanitize -DSDL_DBUS=OFF -DCMAKE_BUILD_TYPE=Debug \
+          cmake -S . -B build/sanitize -DSDL_DBUS=OFF -DSDL_IBUS=OFF -DCMAKE_BUILD_TYPE=Debug \
             -DCHIP8_WARNINGS_AS_ERRORS=ON -DCHIP8_ENABLE_SANITIZERS=ON
           cmake --build build/sanitize --parallel
           ctest --test-dir build/sanitize --output-on-failure
