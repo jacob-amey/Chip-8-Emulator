@@ -30,7 +30,8 @@ bool sprite_matches(const chip8::Chip8& machine, const std::size_t x, const std:
                     const std::array<std::uint8_t, Height>& rows) {
     for (std::size_t row = 0U; row < Height; ++row) {
         for (std::size_t bit = 0U; bit < 8U; ++bit) {
-            const auto expected = static_cast<std::uint8_t>((rows[row] >> (7U - bit)) & 0x01U);
+            const auto expected = static_cast<std::uint8_t>(
+                (static_cast<unsigned int>(rows[row]) >> (7U - bit)) & 0x01U);
             if (machine.display()[(y + row) * chip8::Chip8::display_width + x + bit] != expected) {
                 return false;
             }
@@ -158,9 +159,11 @@ TEST_CASE("BytePong keeps its top HUD compact and spans the field divider") {
             if (x == 31U) {
                 expected = static_cast<std::uint8_t>(y % 2U == 0U);
             } else if (x >= 13U && x < 21U) {
-                expected = static_cast<std::uint8_t>((zero[y - 1U] >> (7U - (x - 13U))) & 0x01U);
+                expected = static_cast<std::uint8_t>(
+                    (static_cast<unsigned int>(zero[y - 1U]) >> (7U - (x - 13U))) & 0x01U);
             } else if (x >= 46U && x < 54U) {
-                expected = static_cast<std::uint8_t>((zero[y - 1U] >> (7U - (x - 46U))) & 0x01U);
+                expected = static_cast<std::uint8_t>(
+                    (static_cast<unsigned int>(zero[y - 1U]) >> (7U - (x - 46U))) & 0x01U);
             }
             CHECK(machine.display()[y * chip8::Chip8::display_width + x] == expected);
         }

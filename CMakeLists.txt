@@ -112,7 +112,8 @@ if(CHIP8_BUILD_APP)
         set(SDL_STATIC OFF CACHE BOOL "" FORCE)
         set(SDL_TEST OFF CACHE BOOL "" FORCE)
         FetchContent_Declare(
-            SDL2
+            # Treat fetched SDL headers like installed dependencies under strict diagnostics.
+            SDL2 SYSTEM
             URL https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-2.32.10.tar.gz
             URL_HASH SHA256=5f5993c530f084535c65a6879e9b26ad441169b3e25d789d83287040a9ca5165
             DOWNLOAD_EXTRACT_TIMESTAMP TRUE)

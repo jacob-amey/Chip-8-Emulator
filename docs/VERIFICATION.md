@@ -106,8 +106,7 @@ for every encoding. `disassembler.cpp` measured 98.83% line and 99.06% branch co
 - Screenshot SHA-256: `7bc741c0660261c4373759490b7497cf9f38bf44be8a879528fe07a9314f70c6`
 
 The committed screenshot was captured from the actual Release SDL renderer after 8,000
-instructions of the generated ROM. It visibly records a dashed divider spanning all 32 rows,
-top-centered scores at 3–0, an unobstructed playfield, and the CPU paddle tracking the ball.
+instructions of the generated ROM. The committed PNG shows a 1–0 score, a dashed divider and both paddles.
 A second capture reproduced the PNG byte for byte. The smoke tests also observed changing
 frame hashes, a stable court between individual instructions, autonomous CPU movement,
 delay-timer use, sound-timer use, scoring, keypad-driven player movement, and reset behavior.
@@ -176,3 +175,8 @@ The GitHub Actions definitions were syntax-checked locally, but no remote was cr
 hosted Linux, Windows, Dependabot, artifact-upload, or release-publish job was run. Those jobs
 are configured, not claimed as passing; `docs/GITHUB.md` requires inspecting the first hosted
 run before using a CI badge or linking the repository from a résumé.
+
+
+## Strict builds
+
+[PR #2](https://github.com/jacob-amey/Chip-8-Emulator/pull/2) tracks the clean SDL2 build and the Linux compiler check. SDL headers are system includes, while project code still builds with warnings as errors. Explicit returns from the throwing opcode handler make the switch exits visible to GCC. See the PR checks for the tested revision.

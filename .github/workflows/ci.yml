@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-14]
+        os: [ubuntu-24.04, macos-26]
         build_type: [Debug, Release]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -75,7 +75,9 @@ jobs:
         run: scripts/check_repository.sh
       - name: Build and test with sanitizers
         run: |
-          cmake -S . -B build/sanitize -DCMAKE_BUILD_TYPE=Debug \
+          # Headless SDL tests have no desktop bus. Avoid SDL_DBus_Init allocations
+          # in this job only. Keep leak detection and the regular SDL builds enabled.
+          cmake -S . -B build/sanitize -DSDL_DBUS=OFF -DSDL_IBUS=OFF -DCMAKE_BUILD_TYPE=Debug \
             -DCHIP8_WARNINGS_AS_ERRORS=ON -DCHIP8_ENABLE_SANITIZERS=ON
           cmake --build build/sanitize --parallel
           ctest --test-dir build/sanitize --output-on-failure
